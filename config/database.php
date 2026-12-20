@@ -32,6 +32,39 @@ return [
 
     'connections' => [
 
+        /*
+         * Central connection used by stancl/tenancy. It mirrors the
+         * configured default driver (sqlite locally, mysql in the
+         * deployed .env) so switching DB_CONNECTION in .env cannot
+         * silently point the sqlite connector at a MySQL database name.
+         * "central" itself (set by phpunit.xml) falls back to sqlite.
+         */
+        'central' => [
+            'driver' => in_array(env('DB_CONNECTION'), ['sqlite', 'mysql', 'mariadb', 'pgsql'], true)
+                ? env('DB_CONNECTION')
+                : 'sqlite',
+            'url' => env('DB_URL'),
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '3306'),
+            'database' => env('DB_DATABASE') ?: database_path('database.sqlite'),
+            'username' => env('DB_USERNAME', 'root'),
+            'password' => env('DB_PASSWORD', ''),
+            'unix_socket' => env('DB_SOCKET', ''),
+            'charset' => env('DB_CHARSET', 'utf8mb4'),
+            'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            'search_path' => 'public',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
+            'busy_timeout' => null,
+            'journal_mode' => null,
+            'synchronous' => null,
+            'transaction_mode' => 'DEFERRED',
+        ],
+
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),

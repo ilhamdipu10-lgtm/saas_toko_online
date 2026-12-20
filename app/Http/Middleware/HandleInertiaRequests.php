@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Tenant\StoreSetting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +43,49 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+            ],
+            'tenantStore' => fn () => $this->tenantStoreProps($request),
+            'cartCount' => fn () => $this->cartCount($request),
         ];
+    }
+
+    /**
+     * Storefront branding for the currently initialized tenant, if any.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function tenantStoreProps(Request $request): ?array
+    {
+        if (! function_exists('tenancy') || ! tenancy()->initialized) {
+            return null;
+        }
+
+        try {
+            $settings = StoreSetting::first();
+        } catch (\Throwable) {
+            $settings = null;
+        }
+
+        return [
+            'name' => $settings?->store_name ?? tenant('name') ?? 'Toko',
+            'tagline' => $settings?->tagline,
+            'description' => $settings?->description,
+            'whatsapp' => $settings?->whatsapp,
+            'address' => $settings?->address,
+            'primary_color' => $settings?->primary_color ?? '#2563EB',
+            'plan' => tenant('plan'),
+        ];
+    }
+
+    private function cartCount(Request $request): int
+    {
+        if (! function_exists('tenancy') || ! tenancy()->initialized) {
+            return 0;
+        }
+
+        return (int) collect($request->session()->get('cart', []))->sum(fn ($qty): int => (int) $qty);
     }
 }

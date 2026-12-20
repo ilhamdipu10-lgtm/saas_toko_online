@@ -36,7 +36,7 @@ export function UserMenuContent({ user }: Props) {
                 <DropdownMenuItem asChild>
                     <Link
                         className="block w-full cursor-pointer"
-                        href={edit()}
+                        href={edit('saas-toko-online.test')}
                         prefetch
                         onClick={cleanup}
                     >

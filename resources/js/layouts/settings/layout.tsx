@@ -13,17 +13,17 @@ import type { NavItem } from '@/types';
 const sidebarNavItems: NavItem[] = [
     {
         title: 'Profile',
-        href: edit(),
+        href: edit('saas-toko-online.test'),
         icon: null,
     },
     {
         title: 'Security',
-        href: editSecurity(),
+        href: editSecurity('saas-toko-online.test'),
         icon: null,
     },
     {
         title: 'Appearance',
-        href: editAppearance(),
+        href: editAppearance('saas-toko-online.test'),
         icon: null,
     },
 ];

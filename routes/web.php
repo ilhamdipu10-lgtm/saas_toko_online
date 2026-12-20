@@ -1,11 +1,56 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\OverviewController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+/**
+ * Central (platform) routes. The domain constraint keeps them on the
+ * central hosts only, so tenant storefront routes own the subdomains.
+ */
+Route::domain('{centralHost}')
+    ->where(['centralHost' => '(saas-toko-online\.test|localhost|127\.0\.0\.1)'])
+    ->group(function (): void {
+        Route::get('/', LandingController::class)->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
-});
+        Route::middleware(['auth', 'verified'])->group(function (): void {
+            Route::get('dashboard', DashboardController::class)->name('dashboard');
 
-require __DIR__.'/settings.php';
+            Route::get('stores/create', [StoreController::class, 'create'])->name('stores.create');
+            Route::post('stores', [StoreController::class, 'store'])->name('stores.store');
+
+            Route::prefix('stores/{tenant}')
+                ->middleware('tenant.owner')
+                ->group(function (): void {
+                    Route::get('/', OverviewController::class)->name('stores.show');
+                    Route::delete('/', [StoreController::class, 'destroy'])->name('stores.destroy');
+
+                    Route::get('products', [ProductController::class, 'index'])->name('stores.products.index');
+                    Route::get('products/create', [ProductController::class, 'create'])->name('stores.products.create');
+                    Route::post('products', [ProductController::class, 'store'])->name('stores.products.store');
+                    Route::get('products/{product}/edit', [ProductController::class, 'edit'])->name('stores.products.edit');
+                    Route::put('products/{product}', [ProductController::class, 'update'])->name('stores.products.update');
+                    Route::delete('products/{product}', [ProductController::class, 'destroy'])->name('stores.products.destroy');
+
+                    Route::get('categories', [CategoryController::class, 'index'])->name('stores.categories.index');
+                    Route::post('categories', [CategoryController::class, 'store'])->name('stores.categories.store');
+                    Route::put('categories/{category}', [CategoryController::class, 'update'])->name('stores.categories.update');
+                    Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('stores.categories.destroy');
+
+                    Route::get('orders', [OrderController::class, 'index'])->name('stores.orders.index');
+                    Route::get('orders/{order}', [OrderController::class, 'show'])->name('stores.orders.show');
+                    Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('stores.orders.status');
+
+                    Route::get('settings', [SettingsController::class, 'edit'])->name('stores.settings.edit');
+                    Route::put('settings', [SettingsController::class, 'update'])->name('stores.settings.update');
+                });
+        });
+
+        require __DIR__.'/settings.php';
+    });

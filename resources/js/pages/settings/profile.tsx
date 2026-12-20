@@ -38,7 +38,7 @@ export default function Profile({
                 />
 
                 <Form
-                    {...ProfileController.update.form()}
+                    {...ProfileController.update.form('saas-toko-online.test')}
                     options={{
                         preserveScroll: true,
                     }}
@@ -132,7 +132,7 @@ Profile.layout = {
     breadcrumbs: [
         {
             title: 'Profile settings',
-            href: edit(),
+            href: edit('saas-toko-online.test'),
         },
     ],
 };

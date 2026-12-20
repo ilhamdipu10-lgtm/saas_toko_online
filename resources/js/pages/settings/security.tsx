@@ -36,7 +36,7 @@ export default function Security(props: Props) {
                 />
 
                 <Form
-                    {...SecurityController.update.form()}
+                    {...SecurityController.update.form('saas-toko-online.test')}
                     options={{
                         preserveScroll: true,
                     }}
@@ -142,7 +142,7 @@ Security.layout = {
     breadcrumbs: [
         {
             title: 'Security settings',
-            href: edit(),
+            href: edit('saas-toko-online.test'),
         },
     ],
 };

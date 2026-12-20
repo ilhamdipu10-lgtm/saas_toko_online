@@ -55,7 +55,7 @@ export default function DeleteUser() {
                         </DialogDescription>
 
                         <Form
-                            {...ProfileController.destroy.form()}
+                            {...ProfileController.destroy.form('saas-toko-online.test')}
                             options={{
                                 preserveScroll: true,
                             }}
