@@ -84,6 +84,8 @@ return [
             '127.0.0.1',
             'localhost',
             env('TENANCY_DOMAIN_SUFFIX', 'saas-toko-online.test'),
+            'tokoku.com',
+            'www.tokoku.com',
         ],
 
         /**

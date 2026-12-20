@@ -47,6 +47,10 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            'recaptcha' => [
+                'enabled' => (bool) config('services.recaptcha.enabled'),
+                'site_key' => config('services.recaptcha.site_key'),
+            ],
             'tenantStore' => fn () => $this->tenantStoreProps($request),
             'cartCount' => fn () => $this->cartCount($request),
         ];

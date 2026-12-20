@@ -20,6 +20,7 @@
 | Harga (rencana) | **Rp19.900 / bulan** (paket standar tunggal di awal) |
 | Fondasi multi-tenancy | Tenancy for Laravel (stancl/tenancy) — saat ini **v4 dev-master** (pin commit), identifikasi via domain/subdomain |
 | Stack | Laravel 13, Inertia + React + TypeScript, Tailwind CSS, Fortify (auth), MySQL |
+| Domain produksi (dipilih) | **tokoku.com** (tenant: `{subdomain}.tokoku.com`) — lokal dev: `saas-toko-online.test` |
 | Deployment target | cPanel shared hosting (wildcard subdomain, cron, PHP selector) |
 
 **Value proposition:** "Punya toko online dengan alamatmu sendiri dalam 5 menit —
@@ -166,11 +167,16 @@ bukan satu database yang dipakai bersama-sama dengan kolom `tenant_id`.
 
 Pola database sudah dikunci: **multi-database — 1 tenant = 1 database**.
 Yang diverifikasi di tahap ini adalah apakah hosting cPanel target sanggup
-menopangnya (detail §7):
+menopangnya (detail §7). Spike lokalnya sudah selesai — lihat
+`docs/FASE-0-VERIFIKASI-CPANEL.md` (PHP 8.5/extensi lolos, 9 database tenant
+terverifikasi, pola queue-via-cron jalan); item di bawah yang tersisa adalah
+konfirmasi di akun cPanel asli:
+
+- [x] Spike verifikasi lokal: PHP, ekstensi, MySQL multi-database per tenant, queue via cron — laporan di `docs/FASE-0-VERIFIKASI-CPANEL.md`
 
 - [ ] Inventarisasi batasan hosting target: versi PHP yang tersedia di PHP Selector (Tenancy v4 butuh **PHP ≥ 8.4**), **kuota jumlah database MySQL per akun cPanel**, batas disk/inode, ketersediaan cron & terminal/SSH, dukungan wildcard subdomain + SSL-nya
 - [ ] Hitung kapasitas: `maks tenant per akun = kuota database − 1 (sentral)`; tentukan jumlah tenant fase awal dan jalur scaling saat mendekati kuota (mis. migrasi ke VPS/WHM) — detail §7
-- [ ] Tentukan domain produksi + DNS (rekomendasi: satu level subdomain di belakang Cloudflare untuk wildcard SSL — lihat §7)
+- [x] Tentukan domain produksi: **`tokoku.com`** (subdomain tenant `{subdomain}.tokoku.com`); DNS direkomendasikan di belakang Cloudflare untuk wildcard SSL (lihat §7) — eksekusi DNS saat Fase 4
 - [ ] Kriteria selesai: angka kapasitas tenant per akun tertulis + spike kecil membuktikan pola multi-database jalan di atas cPanel staging
 
 ### Tahap 1 — Fondasi SaaS & toko (SEBAGIAN BESAR SUDAH JADI)
@@ -212,11 +218,12 @@ menopangnya (detail §7):
 
 ### Tahap 4 — Deployment cPanel production
 
-- [ ] Setup domain utama + **wildcard subdomain** `*.domainmu.com` menunjuk ke docroot aplikasi yang sama
+- [ ] Setup domain utama **tokoku.com** + **wildcard subdomain** `*.tokoku.com` menunjuk ke docroot aplikasi yang sama
 - [ ] SSL wildcard terpasang & terverifikasi untuk subdomain tenant (lihat opsi §7)
 - [ ] PHP 8.4+ dipilih di PHP Selector; `composer install --no-dev` di server; batas memory/upload disesuaikan (pelajari limit paket hosting)
 - [ ] Cron cPanel: `schedule:run` tiap menit; `queue:work --stop-when-empty` tiap menit untuk job antrean (mis. email, kedaluwarsa sesi)
-- [ ] SMTP transaksional eksternal dipasang di `.env` (shared-hosting mail sering masuk spam — jangan pakai mail server lokal untuk verifikasi & pengingat billing)
+- [x] SMTP pengembangan: Mailtrap sandbox (`sandbox.smtp.mailtrap.io:2525`) sudah dikonfigurasi di `.env`/`.env.example` (isi kredensial Mailtrap).
+- [ ] Ganti ke SMTP transaksional produksi (Resend/Mailgun/SMTP hosting) sebelum go-live � jangan pakai mail server lokal cPanel untuk verifikasi & pengingat billing
 - [ ] Backup terjadwal: dump database sentral + seluruh database tenant + storage; uji restore sekali
 - [ ] Checklist go-live: `APP_DEBUG=false`, `config:cache`/`route:cache`, kunci sesi aman (`SESSION_SECURE_COOKIE=true` di HTTPS), judul/deskripsi produksi benar
 - Kriteria selesai: toko sungguhan bisa dibuat dari domain produksi, diakses via HTTPS subdomain, dan email verifikasi terkirim

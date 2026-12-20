@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Auth\SocialiteController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\StoreController;
@@ -18,6 +19,11 @@ Route::domain('{centralHost}')
     ->where(['centralHost' => '(saas-toko-online\.test|localhost|127\.0\.0\.1)'])
     ->group(function (): void {
         Route::get('/', LandingController::class)->name('home');
+
+        Route::middleware(['guest', 'throttle:10,1'])->group(function (): void {
+            Route::get('auth/google', [SocialiteController::class, 'redirectToGoogle'])->name('auth.google');
+            Route::get('auth/google/callback', [SocialiteController::class, 'handleGoogleCallback'])->name('auth.google.callback');
+        });
 
         Route::middleware(['auth', 'verified'])->group(function (): void {
             Route::get('dashboard', DashboardController::class)->name('dashboard');

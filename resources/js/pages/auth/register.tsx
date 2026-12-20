@@ -1,6 +1,9 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import GoogleLoginButton from '@/components/google-login-button';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import RecaptchaField, { resetRecaptcha } from '@/components/recaptcha-field';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,9 +14,17 @@ import { store } from '@/routes/register';
 
 type Props = {
     passwordRules: string;
+    googleEnabled: boolean;
 };
 
-export default function Register({ passwordRules }: Props) {
+type PageProps = {
+    recaptcha: { enabled: boolean; site_key: string | null };
+};
+
+export default function Register({ passwordRules, googleEnabled }: Props) {
+    const { recaptcha } = usePage<PageProps>().props;
+    const [recaptchaToken, setRecaptchaToken] = useState('');
+
     return (
         <>
             <Head title="Register" />
@@ -21,6 +32,10 @@ export default function Register({ passwordRules }: Props) {
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
                 disableWhileProcessing
+                onError={() => {
+                    resetRecaptcha();
+                    setRecaptchaToken('');
+                }}
                 className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
@@ -67,9 +82,12 @@ export default function Register({ passwordRules }: Props) {
                                     autoComplete="new-password"
                                     name="password"
                                     placeholder="Password"
-                                    passwordrules={passwordRules}
+                                    minLength={8}
                                 />
                                 <InputError message={errors.password} />
+                                <p className="text-xs text-muted-foreground">
+                                    {passwordRules}
+                                </p>
                             </div>
 
                             <div className="grid gap-2">
@@ -83,12 +101,26 @@ export default function Register({ passwordRules }: Props) {
                                     autoComplete="new-password"
                                     name="password_confirmation"
                                     placeholder="Confirm password"
-                                    passwordrules={passwordRules}
                                 />
                                 <InputError
                                     message={errors.password_confirmation}
                                 />
                             </div>
+
+                            {recaptcha.enabled && recaptcha.site_key && (
+                                <>
+                                    <input
+                                        type="hidden"
+                                        name="g-recaptcha-response"
+                                        value={recaptchaToken}
+                                    />
+                                    <RecaptchaField
+                                        siteKey={recaptcha.site_key}
+                                        error={errors.recaptcha}
+                                        onToken={setRecaptchaToken}
+                                    />
+                                </>
+                            )}
 
                             <Button
                                 type="submit"
@@ -99,6 +131,17 @@ export default function Register({ passwordRules }: Props) {
                                 {processing && <Spinner />}
                                 Create account
                             </Button>
+
+                            {googleEnabled && (
+                                <>
+                                    <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
+                                        <span className="relative z-10 bg-background px-2 text-muted-foreground">
+                                            atau
+                                        </span>
+                                    </div>
+                                    <GoogleLoginButton text="Daftar dengan Google" />
+                                </>
+                            )}
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
@@ -113,8 +156,3 @@ export default function Register({ passwordRules }: Props) {
         </>
     );
 }
-
-Register.layout = {
-    title: 'Create an account',
-    description: 'Enter your details below to create your account',
-};

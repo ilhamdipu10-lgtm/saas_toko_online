@@ -1,6 +1,9 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import GoogleLoginButton from '@/components/google-login-button';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import RecaptchaField, { resetRecaptcha } from '@/components/recaptcha-field';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -14,10 +17,19 @@ import PasskeyVerify from '@/components/passkey-verify';
 
 type Props = {
     status?: string;
+    error?: string;
     canResetPassword: boolean;
+    googleEnabled: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+type PageProps = {
+    recaptcha: { enabled: boolean; site_key: string | null };
+};
+
+export default function Login({ status, error, canResetPassword, googleEnabled }: Props) {
+    const { recaptcha } = usePage<PageProps>().props;
+    const [recaptchaToken, setRecaptchaToken] = useState('');
+
     return (
         <>
             <Head title="Log in" />
@@ -27,11 +39,21 @@ export default function Login({ status, canResetPassword }: Props) {
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
+                onError={() => {
+                    resetRecaptcha();
+                    setRecaptchaToken('');
+                }}
                 className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-6">
+                            {error && (
+                                <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                                    {error}
+                                </div>
+                            )}
+
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Email address</Label>
                                 <Input
@@ -56,7 +78,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                             className="ml-auto text-sm"
                                             tabIndex={5}
                                         >
-                                            Forgot your password?
+                                            Forgot password?
                                         </TextLink>
                                     )}
                                 </div>
@@ -80,9 +102,24 @@ export default function Login({ status, canResetPassword }: Props) {
                                 <Label htmlFor="remember">Remember me</Label>
                             </div>
 
+                            {recaptcha.enabled && recaptcha.site_key && (
+                                <>
+                                    <input
+                                        type="hidden"
+                                        name="g-recaptcha-response"
+                                        value={recaptchaToken}
+                                    />
+                                    <RecaptchaField
+                                        siteKey={recaptcha.site_key}
+                                        error={errors.recaptcha}
+                                        onToken={setRecaptchaToken}
+                                    />
+                                </>
+                            )}
+
                             <Button
                                 type="submit"
-                                className="mt-4 w-full"
+                                className="mt-2 w-full"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"
@@ -90,11 +127,22 @@ export default function Login({ status, canResetPassword }: Props) {
                                 {processing && <Spinner />}
                                 Log in
                             </Button>
+
+                            {googleEnabled && (
+                                <>
+                                    <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
+                                        <span className="relative z-10 bg-background px-2 text-muted-foreground">
+                                            atau
+                                        </span>
+                                    </div>
+                                    <GoogleLoginButton text="Masuk dengan Google" />
+                                </>
+                            )}
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
                             Don't have an account?{' '}
-                            <TextLink href={register()} tabIndex={5}>
+                            <TextLink href={register()} tabIndex={6}>
                                 Sign up
                             </TextLink>
                         </div>
@@ -111,7 +159,3 @@ export default function Login({ status, canResetPassword }: Props) {
     );
 }
 
-Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
-};

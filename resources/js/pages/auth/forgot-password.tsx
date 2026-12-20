@@ -1,7 +1,9 @@
 // Components
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
+import RecaptchaField, { resetRecaptcha } from '@/components/recaptcha-field';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +11,14 @@ import { Label } from '@/components/ui/label';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
 
+type PageProps = {
+    recaptcha: { enabled: boolean; site_key: string | null };
+};
+
 export default function ForgotPassword({ status }: { status?: string }) {
+    const { recaptcha } = usePage<PageProps>().props;
+    const [recaptchaToken, setRecaptchaToken] = useState('');
+
     return (
         <>
             <Head title="Forgot password" />
@@ -21,7 +30,13 @@ export default function ForgotPassword({ status }: { status?: string }) {
             )}
 
             <div className="space-y-6">
-                <Form {...email.form()}>
+                <Form
+                    {...email.form()}
+                    onError={() => {
+                        resetRecaptcha();
+                        setRecaptchaToken('');
+                    }}
+                >
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
@@ -37,6 +52,21 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                                 <InputError message={errors.email} />
                             </div>
+
+                            {recaptcha.enabled && recaptcha.site_key && (
+                                <>
+                                    <input
+                                        type="hidden"
+                                        name="g-recaptcha-response"
+                                        value={recaptchaToken}
+                                    />
+                                    <RecaptchaField
+                                        siteKey={recaptcha.site_key}
+                                        error={errors.recaptcha}
+                                        onToken={setRecaptchaToken}
+                                    />
+                                </>
+                            )}
 
                             <div className="my-6 flex items-center justify-start">
                                 <Button
@@ -62,8 +92,3 @@ export default function ForgotPassword({ status }: { status?: string }) {
         </>
     );
 }
-
-ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
-};
