@@ -16,7 +16,8 @@
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
-        "stancl/tenancy": "^3.10"
+        "stancl/jobpipeline": "2.0.0-rc7@RC",
+        "stancl/tenancy": "dev-master#0b3ab81"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",

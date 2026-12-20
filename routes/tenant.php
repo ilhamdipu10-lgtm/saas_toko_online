@@ -7,18 +7,18 @@ use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\ProductController;
 use Illuminate\Support\Facades\Route;
-use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
-use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
+use Stancl\Tenancy\Middleware;
 
 /**
  * Tenant (storefront) routes. These only run on tenant subdomains such as
  * demo.saas-toko-online.test; InitializeTenancyByDomain switches the
- * database connection to that tenant's own SQLite database.
+ * database connection to that tenant's own database.
  */
 Route::middleware([
     'web',
-    InitializeTenancyByDomain::class,
-    PreventAccessFromCentralDomains::class,
+    Middleware\InitializeTenancyByDomain::class,
+    Middleware\PreventAccessFromUnwantedDomains::class,
+    Middleware\ScopeSessions::class,
 ])->group(function (): void {
     Route::get('/', HomeController::class)->name('storefront.home');
     Route::get('/product/{product}', [ProductController::class, 'show'])->name('storefront.product');

@@ -16,7 +16,7 @@ class SetCentralHostDefault
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $centralDomains = config('tenancy.central_domains', []);
+        $centralDomains = config('tenancy.identification.central_domains', config('tenancy.central_domains', []));
 
         if (! tenancy()->initialized && in_array($request->getHost(), $centralDomains, true)) {
             URL::defaults(['centralHost' => $request->getHost()]);
