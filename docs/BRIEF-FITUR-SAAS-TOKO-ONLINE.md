@@ -15,7 +15,8 @@
 | --- | --- |
 | Jenis produk | SaaS (Software as a Service) toko online multi-tenant |
 | Target pengguna | UMKM Indonesia yang ingin toko online sendiri tanpa ribet technical |
-| Model | 1 user = 1+ toko = 1 subdomain custom + database sendiri |
+| Model | **1 toko = 1 tenant** = 1 subdomain custom = **1 database sendiri** (1 user bisa memiliki banyak toko, masing-masing tenant & database tersendiri) |
+| Pola database | **Multi-database tenancy**: setiap tenant punya database MySQL sendiri (`tenant<uuid>`), terpisah dari database sentral — bukan satu database yang dipakai bersama |
 | Harga (rencana) | **Rp19.900 / bulan** (paket standar tunggal di awal) |
 | Fondasi multi-tenancy | Tenancy for Laravel (stancl/tenancy) — saat ini **v4 dev-master** (pin commit), identifikasi via domain/subdomain |
 | Stack | Laravel 13, Inertia + React + TypeScript, Tailwind CSS, Fortify (auth), MySQL |
@@ -33,7 +34,7 @@ mana yang **sudah ada**, mana yang **baru dikerjakan**.
 
 | Area | Sudah ada (saat ini) | Belum / rencana |
 | --- | --- | --- |
-| Multi-tenancy | stancl/tenancy v4, database per tenant (MySQL), subdomain per toko, route sentral vs tenant terpisah | Evaluasi kesesuaian dengan kuota DB cPanel (lihat §7) |
+| Multi-tenancy | stancl/tenancy v4 **multi-database**: 1 toko = 1 tenant = 1 database MySQL sendiri, subdomain per toko, route sentral vs tenant terpisah | Verifikasi kuota jumlah database di akun cPanel target membatasi jumlah tenant per akun (lihat §7) |
 | Auth | Register/login email + verifikasi email + 2FA/passkey (Fortify) | **Login Google (OAuth)**, **reCAPTCHA** |
 | Etalase tenant | Katalog, search, filter kategori, detail produk, keranjang, checkout COD/transfer manual, chat WhatsApp, tema warna | Upload foto produk (saat ini URL), SEO lanjutan |
 | Dashboard pemilik | Ringkasan statistik, CRUD produk/kategori, pesanan (status Baru→Diproses→Selesai/Batal + restock otomatis), pengaturan toko | Laporan penjualan, export CSV |
@@ -127,6 +128,16 @@ mana yang **sudah ada**, mana yang **baru dikerjakan**.
 
 ## 5. Model Data (ringkasan)
 
+Pemetaan datanya begini — **1 toko = 1 tenant = 1 database**:
+
+| Level | Database | Contoh nama | Isi |
+| --- | --- | --- | --- |
+| Sentral | 1 database bersama | `saas_toko_online` | `users`, `tenants`, `domains`, `subscriptions`, `payments` |
+| Tenant (per toko) | 1 database terpisah per tenant | `tenant<uuid>` | `store_settings`, `categories`, `products`, `orders`, `order_items` |
+
+Jadi "multi-database" di sini berarti **banyak database, satu per tenant** —
+bukan satu database yang dipakai bersama-sama dengan kolom `tenant_id`.
+
 **Database sentral**
 
 | Tabel | Isi |
@@ -137,7 +148,7 @@ mana yang **sudah ada**, mana yang **baru dikerjakan**.
 | `subscriptions` (rencana) | `tenant_id`, status, `starts_at`, `ends_at` (masa aktif), `payment_gateway_ref` |
 | `payments` (rencana) | `subscription_id`, nominal, metode, status, referensi gateway, `paid_at` |
 
-**Database per tenant** (atau skema padanannya — lihat keputusan §7)
+**Database per tenant** (satu database MySQL tersendiri untuk setiap tenant — lihat §7)
 
 | Tabel | Isi |
 | --- | --- |
@@ -151,12 +162,16 @@ mana yang **sudah ada**, mana yang **baru dikerjakan**.
 
 ## 6. Tahapan Pengembangan Step-by-Step
 
-### Tahap 0 — Keputusan arsitektur deployment cPanel (gate sebelum coding)
+### Tahap 0 — Verifikasi prasyarat cPanel untuk multi-database per tenant (gate sebelum go-live)
 
-- [ ] Inventarisasi batasan hosting target: versi PHP yang tersedia di PHP Selector (Tenancy v4 butuh **PHP ≥ 8.4**), kuota jumlah database MySQL per akun cPanel, batas disk/inode, ketersediaan cron & terminal/SSH, dukungan wildcard subdomain + SSL-nya
-- [ ] **Keputusan database per tenant vs single-database** (detail di §7) — keputusan ini mengunci banyak pekerjaan berikutnya
+Pola database sudah dikunci: **multi-database — 1 tenant = 1 database**.
+Yang diverifikasi di tahap ini adalah apakah hosting cPanel target sanggup
+menopangnya (detail §7):
+
+- [ ] Inventarisasi batasan hosting target: versi PHP yang tersedia di PHP Selector (Tenancy v4 butuh **PHP ≥ 8.4**), **kuota jumlah database MySQL per akun cPanel**, batas disk/inode, ketersediaan cron & terminal/SSH, dukungan wildcard subdomain + SSL-nya
+- [ ] Hitung kapasitas: `maks tenant per akun = kuota database − 1 (sentral)`; tentukan jumlah tenant fase awal dan jalur scaling saat mendekati kuota (mis. migrasi ke VPS/WHM) — detail §7
 - [ ] Tentukan domain produksi + DNS (rekomendasi: satu level subdomain di belakang Cloudflare untuk wildcard SSL — lihat §7)
-- [ ] Kriteria selesai: keputusan tertulis + spike kecil membuktikan pola terpilih jalan di atas cPanel staging
+- [ ] Kriteria selesai: angka kapasitas tenant per akun tertulis + spike kecil membuktikan pola multi-database jalan di atas cPanel staging
 
 ### Tahap 1 — Fondasi SaaS & toko (SEBAGIAN BESAR SUDAH JADI)
 
@@ -221,20 +236,32 @@ mana yang **sudah ada**, mana yang **baru dikerjakan**.
 cPanel shared hosting bukan sekadar "upload Laravel" — ada tiga batasan
 yang langsung memengaruhi arsitektur multi-tenant:
 
-1. **Kuota jumlah database MySQL per akun cPanel (risiko terbesar).**
-   Model "satu database per tenant" akan mentok di batas jumlah database
-   yang diizinkan paket hosting (sering hanya belasan–puluhan), jauh sebelum
-   bisnisnya menguntungkan. Sebelum launch, pilih salah satu:
-   - **Tetap database per tenant** — hanya masuk akal bila kuota DB besar
-     (VPS/WHM) atau jumlah tenant kecil di masa awal.
-   - **Single-database multi-tenancy** — semua tenant berbagi satu database
-     dengan `tenant_id` + scope/global-scope (atau prefix tabel per tenant).
-     Aman terhadap kuota DB, tapi isolasi ditegakkan di level aplikasi
-     sehingga wajib disiplin scoping + test lintas-tenant.
-   - **Satu akun cPanel per tenant (WHM/reseller)** — paling terisolasi,
-     paling berat operasionalnya. Umumnya tidak sepadan untuk harga Rp19.900/bln.
-   Rekomendasi: putuskan di Tahap 0 dengan angka kuota hosting yang sebenarnya;
-   untuk volume SaaS harga murah, single-database biasanya pemenangnya.
+1. **Kuota jumlah database MySQL per akun cPanel (batasan utama model ini).**
+   Keputusan yang dikunci: **multi-database — 1 tenant = 1 database sendiri**
+   (database sentral terpisah untuk user/tenant/domain/langganan). Isolasi
+   fisik per database adalah alasan utamanya: data satu toko tidak mungkin
+   tercampur atau terbaca toko lain di level query mana pun, dan backup/
+   restore bisa per tenant. Konsekuensinya, jumlah tenant per akun cPanel
+   dibatasi kuota database paket hosting:
+
+   `maks tenant per akun ≈ kuota jumlah database − 1 (sentral)`
+
+   Pada paket shared hosting yang kuotanya hanya belasan–puluhan database,
+   kapasitas awalnya kecil — cukup untuk fase awal (tenant masih sedikit),
+   tetapi wajib sudah ada jalur scaling sebelum kuota habis:
+   - **Fase awal (satu akun cPanel):** pantau jumlah database terpakai;
+     pendaftaran toko baru ditolak sopan (atau masuk waitlist) sebelum kuota
+     benar-benar habis — jangan sampai `CREATE DATABASE` gagal di tengah
+     onboarding.
+   - **Scaling keluar (sebelum kuota habis):** migrasi ke VPS/WHM dengan
+     dump & restore database sentral + semua database tenant — nama database
+     per tenant tetap sama sehingga tidak ada perubahan kode.
+   - Alternatif single-database (semua tenant berbagi satu database dengan
+     `tenant_id` + scoping) **ditolak untuk sekarang** karena isolasinya
+     hanya ditegakkan aplikasi; pertimbangkan lagi hanya bila kuota hosting
+     terbukti menjadi penghalang sebelum launch.
+   Verifikasi angka kuota di Tahap 0 menentukan apakah satu akun cPanel
+   cukup untuk fase awal atau harus langsung ke VPS/WHM.
 
 2. **Wildcard subdomain & SSL.** Buat subdomain `*` di cPanel yang menunjuk
    docroot yang sama dengan domain utama agar semua subdomain tenant dilayani
@@ -259,7 +286,7 @@ pilihannya adalah upgrade paket hosting atau bertahan di Tenancy v3.
 
 | Risiko | Dampak | Mitigasi |
 | --- | --- | --- |
-| Kuota database cPanel habis | Tidak bisa menambah toko baru | Keputusan Tahap 0 (single-database) sebelum tenant berbanyak |
+| Kuota database cPanel habis (1 tenant = 1 database) | Tidak bisa menambah toko baru | Hitung kapasitas di Tahap 0, pantau jumlah database terpakai, migrasi ke VPS/WHM sebelum kuota habis (nama database tenant tetap sama, tanpa ubah kode) |
 | SSL wildcard tidak terpasang | Subdomain tenant tidak HTTPS / warning browser | Cloudflare di depan domain, atau sertifikat wildcard manual |
 | Spam registrasi slot subdomain | Subdomain bagus habis, beban DB | reCAPTCHA + verifikasi email + throttle + reserved words |
 | Email verifikasi/tagihan masuk spam | User tidak bisa aktivasi, churn billing | SMTP transaksional eksternal + domain terverifikasi SPF/DKIM |
@@ -276,6 +303,7 @@ pilihannya adalah upgrade paket hosting atau bertahan di Tenancy v3.
 - [ ] Pemilik toko bisa mengelola produk, pesanan, dan pengaturan dari dashboard
 - [ ] Trial → bayar Rp19.900 via payment gateway → toko aktif; tidak bayar → toko tersuspend sopan setelah grace
 - [ ] Semuanya berjalan di cPanel produksi dengan backup terjadwal yang sudah diuji restore-nya
+- [ ] Jumlah database tenant terpakai terverifikasi masih dalam kuota akun cPanel, ada pemantauan sebelum kuota habis
 
 ---
 
