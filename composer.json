@@ -17,6 +17,7 @@
         "laravel/socialite": "*",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
+        "mews/captcha": "^3.5",
         "stancl/jobpipeline": "2.0.0-rc7@RC",
         "stancl/tenancy": "dev-master#0b3ab81"
     },

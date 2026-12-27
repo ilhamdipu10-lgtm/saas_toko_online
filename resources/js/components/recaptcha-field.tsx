@@ -30,6 +30,16 @@ export default function RecaptchaField({ siteKey, error, onToken }: Props) {
     }, [onToken]);
 
     useEffect(() => {
+        // Jika siteKey kosong (belum dikonfigurasi / non-aktif), jangan load script Google
+        if (!siteKey) {
+            // Pastikan container dikosongkan kalau widget sebelumnya tertancap
+            if (containerRef.current) {
+                containerRef.current.innerHTML = '';
+                widgetId.current = null;
+            }
+            return;
+        }
+
         const renderWidget = () => {
             if (!containerRef.current || !window.grecaptcha || widgetId.current !== null) {
                 return;
