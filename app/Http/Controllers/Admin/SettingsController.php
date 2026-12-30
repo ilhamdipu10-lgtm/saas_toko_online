@@ -8,7 +8,6 @@ use App\Models\Tenant\StoreSetting;
 use App\Support\StorePresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,7 +34,6 @@ class SettingsController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'plan' => ['required', Rule::in(['starter', 'pro', 'business'])],
             'description' => ['nullable', 'string', 'max:500'],
             'tagline' => ['nullable', 'string', 'max:120'],
             'whatsapp' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+ ]+$/'],
@@ -45,7 +43,6 @@ class SettingsController extends Controller
 
         $tenant->forceFill([
             'name' => $validated['name'],
-            'plan' => $validated['plan'],
             'description' => $validated['description'] ?? null,
         ])->save();
 

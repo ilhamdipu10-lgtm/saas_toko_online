@@ -15,13 +15,11 @@ class StoreController extends Controller
 {
     public function create(Request $request, StoreProvisioner $provisioner): Response
     {
-        $plan = $request->query('plan');
-
         return Inertia::render('stores/create', [
             'suffix' => config('tenancy.domain_suffix'),
             'storesCount' => $request->user()->tenants()->count(),
             'initialSubdomain' => $provisioner->sanitizeSubdomain($request->query('subdomain')),
-            'initialPlan' => in_array($plan, ['starter', 'pro', 'business'], true) ? $plan : 'starter',
+            'initialPlan' => 'standard',
         ]);
     }
 
@@ -30,7 +28,7 @@ class StoreController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'subdomain' => ['required', ...$provisioner->subdomainRules()],
-            'plan' => ['required', Rule::in(['starter', 'pro', 'business'])],
+            'plan' => ['nullable', Rule::in(['standard'])],
             'description' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -39,7 +37,7 @@ class StoreController extends Controller
                 owner: $request->user(),
                 name: $validated['name'],
                 subdomain: $validated['subdomain'],
-                plan: $validated['plan'],
+                plan: 'standard',
                 description: $validated['description'] ?? null,
             );
         } catch (Throwable $e) {

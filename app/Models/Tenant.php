@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Services\SubscriptionService;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
@@ -37,9 +39,24 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         return ['id', 'owner_id', 'name', 'plan', 'description', 'created_at', 'updated_at'];
     }
 
+    protected static function booted(): void
+    {
+        static::created(function (Tenant $tenant): void {
+            app(SubscriptionService::class)->startTrial($tenant);
+        });
+    }
+
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    /**
+     * @return HasOne<Subscription, $this>
+     */
+    public function subscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class, 'tenant_id');
     }
 
     public function primaryDomain(): ?string

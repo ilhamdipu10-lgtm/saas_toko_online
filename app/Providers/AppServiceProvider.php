@@ -29,7 +29,8 @@ class AppServiceProvider extends ServiceProvider
         // Central routes carry a {centralHost} domain parameter; give URL
         // generation a default so route() calls need not pass it every
         // time. SetCentralHostDefault narrows it to the request host.
-        URL::defaults(['centralHost' => 'saas-toko-online.test']);
+        $centralHost = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'saas-toko-online.test';
+        URL::defaults(['centralHost' => $centralHost]);
     }
 
     /**

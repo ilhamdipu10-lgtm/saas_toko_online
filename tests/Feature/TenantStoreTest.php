@@ -16,7 +16,7 @@ function withTestTenant(User $owner, string $subdomain, callable $callback): voi
     $tenant = Tenant::create([
         'owner_id' => $owner->id,
         'name' => 'Toko Uji '.ucfirst($subdomain),
-        'plan' => 'starter',
+        'plan' => 'standard',
         'description' => 'Toko untuk pengujian',
     ]);
     $tenant->createDomain(['domain' => $subdomain.'.'.config('tenancy.domain_suffix')]);
@@ -45,7 +45,7 @@ test('user can create a store with its own database and starter catalog', functi
     $response = $this->post(route('stores.store'), [
         'name' => 'Toko Uji Coba',
         'subdomain' => 'toko-uji-coba',
-        'plan' => 'starter',
+        'plan' => 'standard',
         'description' => 'Toko percobaan dari test',
     ]);
 
@@ -78,7 +78,7 @@ test('taken subdomain cannot be used for a new store', function () {
         $this->post(route('stores.store'), [
             'name' => 'Toko Duplikat',
             'subdomain' => 'toko-sudah-ada',
-            'plan' => 'starter',
+            'plan' => 'standard',
         ])->assertSessionHasErrors('subdomain');
     });
 });

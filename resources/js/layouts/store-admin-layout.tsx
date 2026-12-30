@@ -1,6 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    AlertTriangle,
     ArrowLeft,
+    CreditCard,
     ExternalLink,
     LayoutGrid,
     Package,
@@ -29,8 +31,49 @@ export default function StoreAdminLayout({ children }: { children: ReactNode }) 
         { title: 'Produk', href: `/stores/${store.id}/products`, icon: Package },
         { title: 'Kategori', href: `/stores/${store.id}/categories`, icon: Tags },
         { title: 'Pesanan', href: `/stores/${store.id}/orders`, icon: ShoppingBag },
+        { title: 'Langganan', href: `/stores/${store.id}/billing`, icon: CreditCard },
         { title: 'Pengaturan', href: `/stores/${store.id}/settings`, icon: Settings },
     ];
+
+    const subscription = store.subscription;
+    const isBlocked = subscription ? !subscription.is_accessible : false;
+    const banner = subscription ? (
+        subscription.status === 'trialing' ? (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+                <span>
+                    <strong className="font-semibold">Masa trial:</strong> tersisa{' '}
+                    {subscription.days_left} hari (sampai {subscription.ends_at_label ?? '-'}).
+                </span>
+                <Link
+                    href={`/stores/${store.id}/billing`}
+                    className="font-semibold text-sky-800 underline underline-offset-2 hover:text-sky-950"
+                >
+                    Lihat langganan
+                </Link>
+            </div>
+        ) : subscription.status === 'past_due' || isBlocked ? (
+            <div
+                className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
+                    isBlocked
+                        ? 'border-red-200 bg-red-50 text-red-900'
+                        : 'border-amber-200 bg-amber-50 text-amber-900'
+                }`}
+            >
+                <span className="inline-flex items-start gap-2">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                    {isBlocked
+                        ? 'Etalase publik sedang nonaktif karena langganan ditangguhkan.'
+                        : `Pembayaran tertunda. Etalase masih aktif sampai ${subscription.grace_ends_at_label ?? '-'}.`}
+                </span>
+                <Link
+                    href={`/stores/${store.id}/billing`}
+                    className="font-semibold underline underline-offset-2"
+                >
+                    Bayar sekarang
+                </Link>
+            </div>
+        ) : null
+    ) : null;
 
     const isActive = (href: string, exact?: boolean) =>
         exact ? currentUrl === href : currentUrl.startsWith(href);
@@ -148,7 +191,10 @@ export default function StoreAdminLayout({ children }: { children: ReactNode }) 
                     </nav>
                 </div>
 
-                <main className="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">{children}</main>
+                <main className="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">
+                    {banner}
+                    {children}
+                </main>
             </div>
         </div>
     );

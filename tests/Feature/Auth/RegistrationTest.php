@@ -23,13 +23,13 @@ test('registration screen can be rendered', function () {
 });
 
 test('registration screen receives claimed subdomain from query', function () {
-    $response = $this->get(route('register', ['subdomain' => 'kopi-senja-baru', 'plan' => 'pro']));
+    $response = $this->get(route('register', ['subdomain' => 'kopi-senja-baru', 'plan' => 'standard']));
 
     $response->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('auth/register')
             ->where('claimedSubdomain', 'kopi-senja-baru')
-            ->where('claimedPlan', 'pro')
+            ->where('claimedPlan', 'standard')
         );
 });
 
@@ -58,7 +58,7 @@ test('new users registering with a claimed subdomain get their store provisioned
         'password_confirmation' => 'password',
         'subdomain' => $subdomain,
         'store_name' => 'Toko Klaim Uji',
-        'plan' => 'pro',
+        'plan' => 'standard',
     ]);
 
     $this->assertAuthenticated();
@@ -74,7 +74,7 @@ test('new users registering with a claimed subdomain get their store provisioned
     expect($tenant)->not->toBeNull();
     expect($tenant->owner_id)->toBe($user->id);
     expect($tenant->name)->toBe('Toko Klaim Uji');
-    expect($tenant->plan)->toBe('pro');
+    expect($tenant->plan)->toBe('standard');
 
     try {
         $databaseFile = database_path($tenant->database()->getName());

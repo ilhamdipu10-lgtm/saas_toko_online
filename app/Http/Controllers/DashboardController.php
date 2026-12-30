@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Tenant;
 use App\Models\Tenant\Order;
 use App\Models\Tenant\Product;
+use App\Support\StorePresenter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -14,7 +15,7 @@ class DashboardController extends Controller
     public function __invoke(Request $request): Response
     {
         $stores = $request->user()->tenants()
-            ->with('domains')
+            ->with(['domains', 'subscription'])
             ->latest()
             ->get()
             ->map(function (Tenant $tenant): array {
@@ -25,12 +26,7 @@ class DashboardController extends Controller
                 ]);
 
                 return [
-                    'id' => $tenant->id,
-                    'name' => $tenant->name,
-                    'plan' => $tenant->plan,
-                    'description' => $tenant->description,
-                    'url' => $tenant->storeUrl(),
-                    'domain' => $tenant->primaryDomain(),
+                    ...StorePresenter::from($tenant),
                     'products_count' => $counts['products'],
                     'orders_count' => $counts['orders'],
                     'new_orders_count' => $counts['new_orders'],

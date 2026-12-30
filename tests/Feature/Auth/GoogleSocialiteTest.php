@@ -209,7 +209,7 @@ it('provisions a claimed store when registering via Google with a subdomain', fu
     expect($tenant)->not->toBeNull();
     expect($tenant->owner_id)->toBe($user->id);
     expect($tenant->name)->toBe('Toko Google Uji');
-    expect($tenant->plan)->toBe('pro');
+    expect($tenant->plan)->toBe('standard');
 
     if (function_exists('tenancy') && tenancy()->initialized) {
         tenancy()->end();

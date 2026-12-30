@@ -16,12 +16,6 @@ type StoreSettings = {
     primary_color?: string | null;
 };
 
-const planOptions = [
-    { id: 'starter', name: 'Starter', price: 'Gratis' },
-    { id: 'pro', name: 'Pro', price: 'Rp49.000/bln' },
-    { id: 'business', name: 'Business', price: 'Rp149.000/bln' },
-];
-
 export default function Settings() {
     const page = usePage();
     const store = page.props.store as ManagedStore;
@@ -30,7 +24,6 @@ export default function Settings() {
 
     const form = useForm({
         name: settings.store_name ?? store.name,
-        plan: store.plan,
         description: settings.description ?? store.description ?? '',
         tagline: settings.tagline ?? '',
         whatsapp: settings.whatsapp ?? '',
@@ -70,38 +63,17 @@ export default function Settings() {
                     className="space-y-5 rounded-xl border border-slate-200 bg-white p-6"
                     noValidate
                 >
-                    <div className="grid gap-5 sm:grid-cols-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="name">Nama Toko</Label>
-                            <Input
-                                id="name"
-                                value={form.data.name}
-                                onChange={(e) => form.setData('name', e.target.value)}
-                                required
-                            />
-                            {form.errors.name && (
-                                <p className="text-sm text-red-600">{form.errors.name}</p>
-                            )}
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="plan">Paket</Label>
-                            <select
-                                id="plan"
-                                value={form.data.plan}
-                                onChange={(e) => form.setData('plan', e.target.value)}
-                                className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500"
-                            >
-                                {planOptions.map((plan) => (
-                                    <option key={plan.id} value={plan.id}>
-                                        {plan.name} — {plan.price}
-                                    </option>
-                                ))}
-                            </select>
-                            {form.errors.plan && (
-                                <p className="text-sm text-red-600">{form.errors.plan}</p>
-                            )}
-                        </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="name">Nama Toko</Label>
+                        <Input
+                            id="name"
+                            value={form.data.name}
+                            onChange={(e) => form.setData('name', e.target.value)}
+                            required
+                        />
+                        {form.errors.name && (
+                            <p className="text-sm text-red-600">{form.errors.name}</p>
+                        )}
                     </div>
 
                     <div className="space-y-2">

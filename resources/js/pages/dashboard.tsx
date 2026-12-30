@@ -1,13 +1,28 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ExternalLink, Package, Plus, Settings2, ShoppingBag, Store } from 'lucide-react';
+import {
+    CreditCard,
+    ExternalLink,
+    Package,
+    Plus,
+    Settings2,
+    ShieldCheck,
+    ShoppingBag,
+    Store,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
-import { PLAN_LABELS, type DashboardStore } from '@/types/store';
+import {
+    PLAN_LABELS,
+    SUBSCRIPTION_STATUS_CLASSES,
+    type DashboardStore,
+} from '@/types/store';
 
 export default function Dashboard() {
     const page = usePage();
     const stores = (page.props.stores as DashboardStore[] | undefined) ?? [];
+    const auth = page.props.auth as { user?: { is_admin?: boolean } } | undefined;
+    const isAdmin = Boolean(auth?.user?.is_admin);
 
     const totalProducts = stores.reduce((sum, store) => sum + store.products_count, 0);
     const totalNewOrders = stores.reduce((sum, store) => sum + store.new_orders_count, 0);
@@ -23,12 +38,22 @@ export default function Dashboard() {
                             Kelola semua toko yang kamu buat di platform Tokoku.
                         </p>
                     </div>
-                    <Button asChild>
-                        <Link href="/stores/create">
-                            <Plus className="size-4" />
-                            Buat Toko Baru
-                        </Link>
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        {isAdmin && (
+                            <Button variant="outline" asChild>
+                                <Link href="/admin/stores">
+                                    <ShieldCheck className="size-4" />
+                                    Panel Super Admin
+                                </Link>
+                            </Button>
+                        )}
+                        <Button asChild>
+                            <Link href="/stores/create">
+                                <Plus className="size-4" />
+                                Buat Toko Baru
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -105,6 +130,30 @@ export default function Dashboard() {
                                     </p>
                                 )}
 
+                                {store.subscription && (
+                                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                                        <Badge
+                                            variant="secondary"
+                                            className={`border-0 ${SUBSCRIPTION_STATUS_CLASSES[store.subscription.status] ?? 'bg-slate-100 text-slate-700'}`}
+                                        >
+                                            {store.subscription.status_label}
+                                        </Badge>
+                                        <span
+                                            className={
+                                                store.subscription.is_accessible
+                                                    ? 'text-slate-500'
+                                                    : 'font-medium text-red-700'
+                                            }
+                                        >
+                                            {store.subscription.status === 'trialing'
+                                                ? `Trial tersisa ${store.subscription.days_left} hari`
+                                                : store.subscription.is_accessible
+                                                  ? `Aktif s.d. ${store.subscription.ends_at_label ?? '-'}`
+                                                  : 'Etalase publik nonaktif'}
+                                        </span>
+                                    </div>
+                                )}
+
                                 <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
                                     <span className="inline-flex items-center gap-1.5">
                                         <Package className="size-3.5" />
@@ -121,11 +170,17 @@ export default function Dashboard() {
                                     )}
                                 </div>
 
-                                <div className="mt-5 flex gap-2 pt-1">
+                                <div className="mt-5 flex flex-wrap gap-2 pt-1">
                                     <Button className="flex-1" asChild>
                                         <Link href={`/stores/${store.id}`}>
                                             <Settings2 className="size-4" />
                                             Kelola Toko
+                                        </Link>
+                                    </Button>
+                                    <Button variant="outline" asChild>
+                                        <Link href={`/stores/${store.id}/billing`}>
+                                            <CreditCard className="size-4" />
+                                            Langganan
                                         </Link>
                                     </Button>
                                     <Button variant="outline" asChild>

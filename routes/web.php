@@ -6,9 +6,12 @@ use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Auth\SocialiteController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\SuperAdmin\StoreController as SuperAdminStoreController;
+use App\Http\Controllers\Webhooks\MidtransWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -16,9 +19,13 @@ use Illuminate\Support\Facades\Route;
  * central hosts only, so tenant storefront routes own the subdomains.
  */
 Route::domain('{centralHost}')
-    ->where(['centralHost' => '(saas-toko-online\.test|localhost|127\.0\.0\.1)'])
+    ->where(['centralHost' => '(saas-toko-online\.test|tokoku\.com|localhost|127\.0\.0\.1)'])
     ->group(function (): void {
         Route::get('/', LandingController::class)->name('home');
+
+        Route::post('webhooks/midtrans', MidtransWebhookController::class)
+            ->middleware('throttle:120,1')
+            ->name('webhooks.midtrans');
 
         Route::middleware(['guest', 'throttle:10,1'])->group(function (): void {
             Route::get('auth/google', [SocialiteController::class, 'redirectToGoogle'])->name('auth.google');
@@ -36,6 +43,11 @@ Route::domain('{centralHost}')
                 ->group(function (): void {
                     Route::get('/', OverviewController::class)->name('stores.show');
                     Route::delete('/', [StoreController::class, 'destroy'])->name('stores.destroy');
+
+                    Route::get('billing', [BillingController::class, 'show'])->name('stores.billing.show');
+                    Route::post('billing/checkout', [BillingController::class, 'checkout'])
+                        ->middleware('throttle:10,1')
+                        ->name('stores.billing.checkout');
 
                     Route::get('products', [ProductController::class, 'index'])->name('stores.products.index');
                     Route::get('products/create', [ProductController::class, 'create'])->name('stores.products.create');
@@ -57,6 +69,16 @@ Route::domain('{centralHost}')
                     Route::put('settings', [SettingsController::class, 'update'])->name('stores.settings.update');
                 });
         });
+
+        Route::middleware(['auth', 'verified', 'admin'])
+            ->prefix('admin')
+            ->name('admin.')
+            ->group(function (): void {
+                Route::get('stores', [SuperAdminStoreController::class, 'index'])->name('stores.index');
+                Route::post('stores/{tenant}/extend', [SuperAdminStoreController::class, 'extend'])->name('stores.extend');
+                Route::post('stores/{tenant}/suspend', [SuperAdminStoreController::class, 'suspend'])->name('stores.suspend');
+                Route::post('stores/{tenant}/activate', [SuperAdminStoreController::class, 'activate'])->name('stores.activate');
+            });
 
         require __DIR__.'/settings.php';
     });

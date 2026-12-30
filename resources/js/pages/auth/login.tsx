@@ -37,7 +37,7 @@ export default function Login({
     canResetPassword,
     googleEnabled,
     claimedSubdomain,
-    claimedPlan = 'starter',
+    claimedPlan = 'standard',
 }: Props) {
     const { recaptcha } = usePage<PageProps>().props;
     const [recaptchaToken, setRecaptchaToken] = useState('');
@@ -46,7 +46,7 @@ export default function Login({
         ? register({
               query: {
                   subdomain: claimedSubdomain,
-                  ...(claimedPlan !== 'starter' ? { plan: claimedPlan } : {}),
+                  ...(claimedPlan !== 'standard' ? { plan: claimedPlan } : {}),
               },
           })
         : register();

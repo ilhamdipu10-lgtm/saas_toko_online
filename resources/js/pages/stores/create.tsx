@@ -4,29 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
-
-const planOptions = [
-    {
-        id: 'starter',
-        name: 'Starter',
-        price: 'Gratis',
-        description: 'Untuk memulai jualan online pertamamu.',
-    },
-    {
-        id: 'pro',
-        name: 'Pro',
-        price: 'Rp49.000/bln',
-        description: 'Untuk toko yang mulai rutin berjualan.',
-    },
-    {
-        id: 'business',
-        name: 'Business',
-        price: 'Rp149.000/bln',
-        description: 'Untuk brand yang sedang bertumbuh.',
-    },
-];
 
 export default function CreateStore() {
     const page = usePage();
@@ -34,13 +12,10 @@ export default function CreateStore() {
         (page.props.suffix as string | undefined) ?? 'saas-toko-online.test';
     const initialSubdomain =
         (page.props.initialSubdomain as string | null | undefined) ?? '';
-    const initialPlan =
-        (page.props.initialPlan as string | undefined) ?? 'starter';
-
     const form = useForm({
         name: '',
         subdomain: initialSubdomain,
-        plan: initialPlan,
+        plan: 'standard',
         description: '',
     });
 
@@ -134,52 +109,22 @@ export default function CreateStore() {
 
                     <div className="space-y-2">
                         <Label>Paket</Label>
-                        <div
-                            className="grid gap-3 sm:grid-cols-3"
-                            role="radiogroup"
-                            aria-label="Paket"
-                        >
-                            {planOptions.map((plan) => {
-                                const selected = form.data.plan === plan.id;
-                                return (
-                                    <button
-                                        key={plan.id}
-                                        type="button"
-                                        role="radio"
-                                        aria-checked={selected}
-                                        onClick={() =>
-                                            form.setData('plan', plan.id)
-                                        }
-                                        className={cn(
-                                            'relative rounded-xl border p-4 text-left transition-colors',
-                                            selected
-                                                ? 'border-blue-600 bg-blue-50'
-                                                : 'border-slate-200 hover:border-slate-300',
-                                        )}
-                                    >
-                                        {selected && (
-                                            <span className="absolute top-3 right-3 flex size-5 items-center justify-center rounded-full bg-blue-600 text-white">
-                                                <Check className="size-3" />
-                                            </span>
-                                        )}
-                                        <span className="block font-semibold">
-                                            {plan.name}
-                                        </span>
-                                        <span className="mt-0.5 block text-sm font-medium text-slate-700">
-                                            {plan.price}
-                                        </span>
-                                        <span className="mt-1.5 block text-xs leading-relaxed text-slate-500">
-                                            {plan.description}
-                                        </span>
-                                    </button>
-                                );
-                            })}
+                        <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+                            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
+                                <Check className="size-3.5" />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="font-semibold text-slate-900">
+                                    Paket Standar — Rp19.900/bln
+                                </p>
+                                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                                    Gratis 14 hari pertama. Setelah itu langganan
+                                    Rp19.900 per 30 hari; etalase tetap aktif
+                                    selama masa tenggang 3 hari sebelum
+                                    ditangguhkan.
+                                </p>
+                            </div>
                         </div>
-                        {form.errors.plan && (
-                            <p className="text-sm text-red-600">
-                                {form.errors.plan}
-                            </p>
-                        )}
                     </div>
 
                     <div className="space-y-2">

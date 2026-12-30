@@ -37,7 +37,7 @@ class DatabaseSeeder extends Seeder
             attributes: [
                 'owner_id' => $owner->id,
                 'name' => 'Toko Berkah Nusantara',
-                'plan' => 'pro',
+                'plan' => 'standard',
                 'description' => 'Sembako dan kebutuhan harian keluarga Indonesia',
             ],
             variant: 'berkah'
@@ -50,7 +50,7 @@ class DatabaseSeeder extends Seeder
             attributes: [
                 'owner_id' => $owner->id,
                 'name' => 'Kopi Senja',
-                'plan' => 'business',
+                'plan' => 'standard',
                 'description' => 'Kedai kopi rumahan dari Yogyakarta, biji sangrai segar setiap minggu',
             ],
             variant: 'kopi'

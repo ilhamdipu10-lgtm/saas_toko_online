@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { cn } from '@/lib/utils';
 import { login } from '@/routes';
 import { google as googleAuth } from '@/routes/auth';
 import { store } from '@/routes/register';
@@ -42,7 +41,6 @@ export default function Register({
     passwordRules,
     googleEnabled,
     claimedSubdomain,
-    claimedPlan = 'starter',
     domainSuffix = 'saas-toko-online.test',
     subdomainError,
 }: Props) {
@@ -52,7 +50,7 @@ export default function Register({
     const [storeName, setStoreName] = useState(
         claimedSubdomain ? formatStoreTitle(claimedSubdomain) : '',
     );
-    const [selectedPlan, setSelectedPlan] = useState(claimedPlan);
+    const selectedPlan = 'standard';
 
     const sanitizedSubdomain = subdomain
         .toLowerCase()
@@ -118,7 +116,7 @@ export default function Register({
                         </div>
                     </div>
                     <span className="shrink-0 rounded-full border border-white/35 bg-white/10 px-2.5 py-0.5 text-xs font-semibold">
-                        {PLAN_LABELS[selectedPlan] ?? 'Starter'}
+                        {PLAN_LABELS[selectedPlan] ?? 'Standar'}
                     </span>
                 </div>
 
@@ -289,51 +287,24 @@ export default function Register({
                                                     />
                                                 </div>
 
-                                                <div className="grid gap-1.5">
-                                                    <span className="text-xs font-semibold text-[#181411] dark:text-[#FBF8F3]">
-                                                        Paket Pilihan
-                                                    </span>
+                                                <div className="rounded-lg border border-[#D8CFC0] bg-white px-3 py-2.5 text-xs dark:border-[#3D342C] dark:bg-[#211C18]">
                                                     <input
                                                         type="hidden"
                                                         name="plan"
                                                         value={selectedPlan}
                                                     />
-                                                    <div className="grid grid-cols-3 gap-1.5">
-                                                        {(
-                                                            [
-                                                                'starter',
-                                                                'pro',
-                                                                'business',
-                                                            ] as const
-                                                        ).map((planId) => {
-                                                            const active =
-                                                                selectedPlan ===
-                                                                planId;
-                                                            return (
-                                                                <button
-                                                                    key={planId}
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        setSelectedPlan(
-                                                                            planId,
-                                                                        )
-                                                                    }
-                                                                    className={cn(
-                                                                        'rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors',
-                                                                        active
-                                                                            ? 'border-[#0F766E] bg-[#0F766E] text-white dark:border-[#14B8A6] dark:bg-[#14B8A6] dark:text-[#042F2E]'
-                                                                            : 'border-[#D8CFC0] bg-white text-[#4E453D] hover:border-[#181411] dark:border-[#3D342C] dark:bg-[#211C18] dark:text-[#C9BEB4]',
-                                                                    )}
-                                                                >
-                                                                    {
-                                                                        PLAN_LABELS[
-                                                                            planId
-                                                                        ]
-                                                                    }
-                                                                </button>
-                                                            );
-                                                        })}
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <span className="font-semibold text-[#181411] dark:text-[#FBF8F3]">
+                                                            Paket Standar
+                                                        </span>
+                                                        <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                                                            Rp19.900/bln
+                                                        </span>
                                                     </div>
+                                                    <p className="mt-1 leading-relaxed text-[#6B5F53] dark:text-[#A3988D]">
+                                                        Gratis 14 hari pertama. Tanpa
+                                                        potongan komisi penjualan.
+                                                    </p>
                                                     <InputError
                                                         message={errors.plan}
                                                     />

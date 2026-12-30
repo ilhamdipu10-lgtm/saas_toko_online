@@ -22,6 +22,42 @@ export type StoreProduct = {
     category?: StoreCategory | null;
 };
 
+export type SubscriptionStatus =
+    | 'trialing'
+    | 'active'
+    | 'past_due'
+    | 'suspended'
+    | 'cancelled';
+
+export type StoreSubscriptionSummary = {
+    status: SubscriptionStatus;
+    status_label: string;
+    plan: string;
+    price: number;
+    currency: string;
+    trial_ends_at: string | null;
+    ends_at: string | null;
+    ends_at_label: string | null;
+    grace_ends_at: string | null;
+    grace_ends_at_label: string | null;
+    days_left: number;
+    is_accessible: boolean;
+};
+
+export type StorePayment = {
+    id: number;
+    order_id: string;
+    amount: number;
+    currency: string;
+    status: string;
+    status_label: string;
+    method: string | null;
+    paid_at: string | null;
+    paid_at_label: string | null;
+    created_at: string | null;
+    created_at_label: string | null;
+};
+
 export type ManagedStore = {
     id: string;
     name: string;
@@ -29,6 +65,7 @@ export type ManagedStore = {
     description: string | null;
     url: string;
     domain: string | null;
+    subscription?: StoreSubscriptionSummary;
 };
 
 export type DashboardStore = ManagedStore & {
@@ -100,9 +137,15 @@ export type Paginated<T> = {
 };
 
 export const PLAN_LABELS: Record<string, string> = {
-    starter: 'Starter',
-    pro: 'Pro',
-    business: 'Business',
+    standard: 'Standar',
+};
+
+export const SUBSCRIPTION_STATUS_CLASSES: Record<string, string> = {
+    trialing: 'bg-sky-100 text-sky-800',
+    active: 'bg-emerald-100 text-emerald-800',
+    past_due: 'bg-amber-100 text-amber-800',
+    suspended: 'bg-red-100 text-red-800',
+    cancelled: 'bg-slate-100 text-slate-700',
 };
 
 export const ORDER_STATUS_LABELS: Record<string, string> = {

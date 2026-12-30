@@ -135,56 +135,23 @@ const merchantSegments = [
     },
 ];
 
-const plans = [
-    {
-        id: 'starter',
-        name: 'Starter',
-        price: 0,
-        period: 'gratis selamanya',
-        description: 'Untuk memulai website toko pertamamu tanpa biaya.',
-        features: [
-            '1 toko dengan subdomain sendiri',
-            'Etalase + keranjang + checkout COD/Transfer',
-            'Kelola produk, kategori, dan status pesanan',
-            'Tombol & konfirmasi WhatsApp toko',
-            '0% potongan komisi penjualan',
-        ],
-        featured: false,
-        cta: 'Mulai Gratis Sekarang',
-    },
-    {
-        id: 'pro',
-        name: 'Pro',
-        price: 49000,
-        period: 'per bulan',
-        description: 'Untuk toko aktif yang ingin mendorong konversi promo.',
-        features: [
-            'Semua fitur paket Starter',
-            'Badge promo & harga coret pemikat pembeli',
-            'Kustomisasi warna & branding toko penuh',
-            'Prioritas dukungan teknis tim Tokoku',
-            '0% potongan komisi penjualan',
-        ],
-        featured: true,
-        cta: 'Pilih Paket Pro',
-    },
-    {
-        id: 'business',
-        name: 'Business',
-        price: 149000,
-        period: 'per bulan',
-        description: 'Untuk merek yang berkembang dan bervolume tinggi.',
-        features: [
-            'Semua fitur paket Pro',
-            'Kesiapan kelola multi-toko / cabang',
-            'Pendampingan setup katalog prioritas',
-            'Kesiapan integrasi alur bisnis lanjutan',
-            '0% potongan komisi penjualan',
-        ],
-        featured: false,
-        cta: 'Pilih Paket Business',
-    },
-];
+const standardPlan = {
+    id: 'standard',
+    name: 'Standar',
+    price: 19900,
+    period: 'per bulan',
+    description:
+        'Satu paket lengkap untuk toko online-mu. Gratis 14 hari pertama, tanpa potongan komisi.',
+    features: [
+        'Etalase di subdomain toko + database terpisah',
+        'Produk, kategori, stok, dan pesanan tanpa batas',
+        'Checkout COD/transfer + konfirmasi WhatsApp',
+        'Kustomisasi warna & branding toko',
+        '0% potongan komisi penjualan',
+        'Trial gratis 14 hari — bayar hanya jika cocok',
+    ],
+    cta: 'Mulai Trial 14 Hari',
+};
 
 const faqs = [
     {
@@ -567,7 +534,7 @@ export default function Welcome() {
                                             Rp0
                                         </p>
                                         <p className="mt-1 text-xs text-[#6B5F53] sm:text-sm dark:text-[#A3988D]">
-                                            Starter gratis selamanya
+                                            14 hari trial gratis
                                         </p>
                                     </div>
                                     <div className="tabular-nums">
@@ -852,87 +819,67 @@ export default function Welcome() {
                         className="scroll-mt-20 border-b border-[#E5DDD0] py-16 lg:py-24 dark:border-[#2E2722]"
                     >
                         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
-                            <div className="max-w-2xl">
+                            <div className="mx-auto max-w-2xl text-center">
                                 <h2 className="font-display text-3xl font-bold tracking-tight text-[#181411] sm:text-4xl dark:text-[#FBF8F3]">
-                                    Harga jelas, mulai dari gratis selamanya
+                                    Satu paket jelas, Rp19.900/bulan
                                 </h2>
                                 <p className="mt-3 text-[#5C5248] dark:text-[#B5AAA0]">
-                                    Semua paket bebas potongan komisi transaksi.
-                                    Naikkan paket hanya saat tokomu berkembang.
+                                    Gratis 14 hari pertama untuk mencoba semua fitur. Tanpa
+                                    potongan komisi transaksi, tanpa tingkatan paket yang
+                                    membingungkan.
                                 </p>
                             </div>
 
-                            <div className="mt-10 grid items-stretch gap-6 md:grid-cols-3">
-                                {plans.map((plan) => (
-                                    <article
-                                        key={plan.id}
-                                        className={cn(
-                                            'flex flex-col rounded-xl border p-7 transition-shadow',
-                                            plan.featured
-                                                ? 'border-2 border-[#0F766E] bg-white shadow-[0_24px_48px_-24px_rgba(15,118,110,0.22)] dark:border-[#14B8A6] dark:bg-[#1A1613]'
-                                                : 'border-[#D8CFC0] bg-white dark:border-[#362E27] dark:bg-[#161210]',
-                                        )}
-                                    >
-                                        <div className="flex items-center justify-between gap-2">
+                            <div className="mx-auto mt-10 max-w-xl">
+                                <article className="flex flex-col rounded-xl border-2 border-[#0F766E] bg-white p-7 shadow-[0_24px_48px_-24px_rgba(15,118,110,0.22)] dark:border-[#14B8A6] dark:bg-[#1A1613]">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div>
                                             <h3 className="font-display text-xl font-bold text-[#181411] dark:text-[#FBF8F3]">
-                                                {plan.name}
+                                                Paket {standardPlan.name}
                                             </h3>
-                                            {plan.featured && (
-                                                <span className="rounded-full bg-[#0F766E] px-2.5 py-0.5 text-xs font-semibold text-white dark:bg-[#14B8A6] dark:text-[#042F2E]">
-                                                    Paling Populer
-                                                </span>
-                                            )}
+                                            <p className="mt-1.5 text-sm text-[#5C5248] dark:text-[#B5AAA0]">
+                                                {standardPlan.description}
+                                            </p>
                                         </div>
-                                        <p className="mt-1.5 text-sm text-[#5C5248] dark:text-[#B5AAA0]">
-                                            {plan.description}
-                                        </p>
+                                        <span className="shrink-0 rounded-full bg-[#0F766E] px-2.5 py-0.5 text-xs font-semibold text-white dark:bg-[#14B8A6] dark:text-[#042F2E]">
+                                            Trial 14 Hari
+                                        </span>
+                                    </div>
 
-                                        <div className="mt-6 border-b border-dashed border-[#D8CFC0] pb-6 tabular-nums dark:border-[#362E27]">
-                                            <span className="font-display text-4xl font-extrabold tracking-tight text-[#181411] dark:text-[#FBF8F3]">
-                                                {plan.price === 0
-                                                    ? 'Rp0'
-                                                    : formatRupiah(plan.price)}
-                                            </span>
-                                            <span className="ml-1.5 text-sm text-[#6B5F53] dark:text-[#A3988D]">
-                                                / {plan.period}
-                                            </span>
-                                        </div>
+                                    <div className="mt-6 border-b border-dashed border-[#D8CFC0] pb-6 tabular-nums dark:border-[#362E27]">
+                                        <span className="font-display text-4xl font-extrabold tracking-tight text-[#181411] dark:text-[#FBF8F3]">
+                                            {formatRupiah(standardPlan.price)}
+                                        </span>
+                                        <span className="ml-1.5 text-sm text-[#6B5F53] dark:text-[#A3988D]">
+                                            / {standardPlan.period}
+                                        </span>
+                                    </div>
 
-                                        <ul className="mt-6 flex-1 space-y-3 text-sm text-[#4E453D] dark:text-[#D5CCC2]">
-                                            {plan.features.map((feature) => (
-                                                <li
-                                                    key={feature}
-                                                    className="flex items-start gap-2.5"
-                                                >
-                                                    <Check className="mt-0.5 size-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
-                                                    <span>{feature}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-
-                                        <Button
-                                            size="lg"
-                                            className={cn(
-                                                'mt-8 w-full',
-                                                plan.featured
-                                                    ? 'bg-[#0F766E] text-white hover:bg-[#0D625B] dark:bg-[#14B8A6] dark:text-[#042F2E] dark:hover:bg-[#2DD4BF]'
-                                                    : 'border-[#181411] text-[#181411] hover:bg-[#181411] hover:text-[#FBF8F3] dark:border-[#D8CFC0] dark:text-[#FBF8F3] dark:hover:bg-[#FBF8F3] dark:hover:text-[#181411]',
-                                            )}
-                                            variant={
-                                                plan.featured
-                                                    ? 'default'
-                                                    : 'outline'
-                                            }
-                                            asChild
-                                        >
-                                            <Link
-                                                href={buildStoreHref(plan.id)}
+                                    <ul className="mt-6 flex-1 space-y-3 text-sm text-[#4E453D] dark:text-[#D5CCC2]">
+                                        {standardPlan.features.map((feature) => (
+                                            <li
+                                                key={feature}
+                                                className="flex items-start gap-2.5"
                                             >
-                                                {plan.cta}
-                                            </Link>
-                                        </Button>
-                                    </article>
-                                ))}
+                                                <Check className="mt-0.5 size-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
+                                                <span>{feature}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+
+                                    <Button
+                                        size="lg"
+                                        className="mt-8 w-full bg-[#0F766E] text-white hover:bg-[#0D625B] dark:bg-[#14B8A6] dark:text-[#042F2E] dark:hover:bg-[#2DD4BF]"
+                                        asChild
+                                    >
+                                        <Link href={buildStoreHref(standardPlan.id)}>
+                                            {standardPlan.cta}
+                                        </Link>
+                                    </Button>
+                                    <p className="mt-3 text-center text-xs text-[#6B5F53] dark:text-[#A3988D]">
+                                        Aktivasi instan · Bayar via QRIS, VA, atau e-wallet
+                                    </p>
+                                </article>
                             </div>
                         </div>
                     </section>

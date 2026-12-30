@@ -39,7 +39,7 @@ class CreateNewUser implements CreatesNewUsers
             $normalized['subdomain'] = $rawSubdomain ?? trim(strtolower((string) $input['subdomain']));
             $rules['subdomain'] = ['required', ...$this->provisioner->subdomainRules()];
             $rules['store_name'] = ['nullable', 'string', 'max:80'];
-            $rules['plan'] = ['nullable', Rule::in(['starter', 'pro', 'business'])];
+            $rules['plan'] = ['nullable', Rule::in(['standard'])];
         }
 
         $validated = Validator::make($normalized, $rules)->validate();
@@ -55,9 +55,7 @@ class CreateNewUser implements CreatesNewUsers
                 ? trim((string) $validated['store_name'])
                 : $this->provisioner->defaultStoreName($validated['subdomain']);
 
-            $plan = isset($validated['plan']) && in_array($validated['plan'], ['starter', 'pro', 'business'], true)
-                ? (string) $validated['plan']
-                : 'starter';
+            $plan = 'standard';
 
             try {
                 $tenant = $this->provisioner->provision(

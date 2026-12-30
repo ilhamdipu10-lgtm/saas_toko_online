@@ -24,14 +24,10 @@ class SocialiteController extends Controller
 
         $claimedSubdomain = $provisioner->sanitizeSubdomain($request->query('subdomain'));
         if ($claimedSubdomain !== null) {
-            $plan = $request->query('plan');
             $storeName = $request->query('store_name');
 
             $request->session()->put('claimed_subdomain', $claimedSubdomain);
-            $request->session()->put(
-                'claimed_plan',
-                in_array($plan, ['starter', 'pro', 'business'], true) ? $plan : 'starter',
-            );
+            $request->session()->put('claimed_plan', 'standard');
             $request->session()->put(
                 'claimed_store_name',
                 is_string($storeName) ? Str::limit(trim($storeName), 80, '') : null,
@@ -107,7 +103,7 @@ class SocialiteController extends Controller
         $request->session()->regenerate();
 
         $claimedSubdomain = $request->session()->pull('claimed_subdomain');
-        $claimedPlan = (string) $request->session()->pull('claimed_plan', 'starter');
+        $request->session()->pull('claimed_plan', 'standard');
         $claimedStoreName = $request->session()->pull('claimed_store_name');
 
         if (is_string($claimedSubdomain) && $claimedSubdomain !== '') {
@@ -120,16 +116,12 @@ class SocialiteController extends Controller
             $storeName = is_string($claimedStoreName) && trim($claimedStoreName) !== ''
                 ? trim($claimedStoreName)
                 : $provisioner->defaultStoreName($claimedSubdomain);
-            $plan = in_array($claimedPlan, ['starter', 'pro', 'business'], true)
-                ? $claimedPlan
-                : 'starter';
-
             try {
                 $tenant = $provisioner->provision(
                     owner: $user,
                     name: $storeName,
                     subdomain: $claimedSubdomain,
-                    plan: $plan,
+                    plan: 'standard',
                 );
 
                 return redirect()->route('dashboard')

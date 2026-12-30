@@ -3,14 +3,21 @@
 namespace App\Support;
 
 use App\Models\Tenant;
+use App\Services\SubscriptionService;
 
 class StorePresenter
 {
     /**
-     * @return array{id: string, name: string, plan: string, description: string|null, url: string, domain: string|null}
+     * @return array<string, mixed>
      */
     public static function from(Tenant $tenant): array
     {
+        $subscription = $tenant->relationLoaded('subscription')
+            ? $tenant->subscription
+            : $tenant->subscription()->first();
+
+        $subscription ??= app(SubscriptionService::class)->ensureForTenant($tenant);
+
         return [
             'id' => $tenant->id,
             'name' => $tenant->name,
@@ -18,6 +25,7 @@ class StorePresenter
             'description' => $tenant->description,
             'url' => $tenant->storeUrl(),
             'domain' => $tenant->primaryDomain(),
+            'subscription' => $subscription->toSummary(),
         ];
     }
 }

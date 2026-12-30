@@ -103,7 +103,7 @@ class StoreProvisioner
         User $owner,
         string $name,
         string $subdomain,
-        string $plan = 'starter',
+        string $plan = 'standard',
         ?string $description = null,
     ): Tenant {
         $domain = $subdomain.'.'.config('tenancy.domain_suffix');

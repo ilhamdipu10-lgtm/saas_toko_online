@@ -51,7 +51,6 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(function (Request $request) {
             $provisioner = app(StoreProvisioner::class);
-            $plan = $request->query('plan');
 
             return Inertia::render('auth/login', [
                 'canResetPassword' => Features::enabled(Features::resetPasswords()),
@@ -59,7 +58,7 @@ class FortifyServiceProvider extends ServiceProvider
                 'error' => $request->session()->get('error'),
                 'googleEnabled' => ! blank(config('services.google.client_id')),
                 'claimedSubdomain' => $provisioner->sanitizeSubdomain($request->query('subdomain')),
-                'claimedPlan' => in_array($plan, ['starter', 'pro', 'business'], true) ? $plan : 'starter',
+                'claimedPlan' => 'standard',
             ]);
         });
 
@@ -80,8 +79,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::registerView(function (Request $request) {
             $provisioner = app(StoreProvisioner::class);
             $claimedSubdomain = $provisioner->sanitizeSubdomain($request->query('subdomain'));
-            $plan = $request->query('plan');
-            $claimedPlan = in_array($plan, ['starter', 'pro', 'business'], true) ? $plan : 'starter';
+            $claimedPlan = 'standard';
             $subdomainError = $claimedSubdomain !== null
                 ? $provisioner->validateSubdomainAvailability($claimedSubdomain)
                 : null;
