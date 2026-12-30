@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Tenant;
 use App\Models\User;
 use Laravel\Socialite\Contracts\User as SocialiteUserContract;
 use Laravel\Socialite\Facades\Socialite;
@@ -170,4 +171,48 @@ it('redirects to login when Google callback fails', function (): void {
         ->assertSessionHas('error');
 
     $this->assertGuest();
+});
+
+it('provisions a claimed store when registering via Google with a subdomain', function (): void {
+    config()->set('services.google.client_id', 'client-id');
+    config()->set('services.google.client_secret', 'secret');
+    config()->set('services.google.redirect', 'http://saas-toko-online.test/auth/google/callback');
+
+    $subdomain = 'toko-google-uji';
+    $host = $subdomain.'.'.config('tenancy.domain_suffix');
+
+    $redirectProvider = Mockery::mock();
+    $redirectProvider->shouldReceive('scopes')->once()->with(['openid', 'email', 'profile'])->andReturnSelf();
+    $redirectProvider->shouldReceive('redirect')->once()->andReturn(redirect('https://accounts.google.com/o/oauth2/auth'));
+
+    $callbackProvider = Mockery::mock();
+    $callbackProvider->shouldReceive('user')->once()->andReturn(fakeGoogleUser([
+        'id' => 'google-store-1',
+        'email' => 'tokogoogle@example.com',
+    ]));
+
+    Socialite::shouldReceive('driver')->with('google')->andReturn($redirectProvider, $callbackProvider);
+
+    $this->get('/auth/google?subdomain='.$subdomain.'&plan=pro&store_name=Toko%20Google%20Uji')
+        ->assertRedirect('https://accounts.google.com/o/oauth2/auth');
+
+    $response = $this->get('/auth/google/callback');
+    $response->assertRedirect(route('dashboard'));
+    $this->assertAuthenticated();
+
+    $user = User::where('email', 'tokogoogle@example.com')->first();
+    $tenant = Tenant::query()
+        ->whereHas('domains', fn ($query) => $query->where('domain', $host))
+        ->first();
+
+    expect($user)->not->toBeNull();
+    expect($tenant)->not->toBeNull();
+    expect($tenant->owner_id)->toBe($user->id);
+    expect($tenant->name)->toBe('Toko Google Uji');
+    expect($tenant->plan)->toBe('pro');
+
+    if (function_exists('tenancy') && tenancy()->initialized) {
+        tenancy()->end();
+    }
+    $tenant->delete();
 });

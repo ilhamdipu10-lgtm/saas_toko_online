@@ -1,13 +1,20 @@
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 type Props = {
     text?: string;
+    href?: string;
+    className?: string;
 };
 
-export default function GoogleLoginButton({ text = 'Lanjutkan dengan Google' }: Props) {
+export default function GoogleLoginButton({
+    text = 'Lanjutkan dengan Google',
+    href = '/auth/google',
+    className,
+}: Props) {
     return (
-        <Button asChild variant="outline" className="w-full">
-            <a href="/auth/google">
+        <Button asChild variant="outline" className={cn('w-full', className)}>
+            <a href={href}>
                 <svg
                     aria-hidden="true"
                     className="size-4"

@@ -224,14 +224,29 @@ export default function Welcome() {
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const isDark = resolvedAppearance === 'dark';
 
-    const createStoreHref = isLoggedIn
-        ? createStore('saas-toko-online.test')
-        : register();
+    const hasTypedSubdomain = subdomainInput.trim().length > 0;
     const sanitizedSubdomain =
         subdomainInput
             .toLowerCase()
             .replace(/[^a-z0-9-]/g, '')
             .replace(/^-+|-+$/g, '') || 'kopisenja';
+
+    const buildStoreHref = (planId?: string) => {
+        const query: Record<string, string> = {};
+        if (hasTypedSubdomain) {
+            query.subdomain = sanitizedSubdomain;
+        }
+        if (planId) {
+            query.plan = planId;
+        }
+        const opts = Object.keys(query).length > 0 ? { query } : undefined;
+
+        return isLoggedIn
+            ? createStore('saas-toko-online.test', opts)
+            : register(opts);
+    };
+
+    const createStoreHref = buildStoreHref();
 
     const renderThemeToggle = (compact = false) => (
         <div
@@ -863,7 +878,7 @@ export default function Welcome() {
                                                 {plan.name}
                                             </h3>
                                             {plan.featured && (
-                                                <span className="rounded-full bg-[#0F766E] px-2.5 py-0.5 text-[11px] font-semibold text-white dark:bg-[#14B8A6] dark:text-[#042F2E]">
+                                                <span className="rounded-full bg-[#0F766E] px-2.5 py-0.5 text-xs font-semibold text-white dark:bg-[#14B8A6] dark:text-[#042F2E]">
                                                     Paling Populer
                                                 </span>
                                             )}
@@ -910,7 +925,9 @@ export default function Welcome() {
                                             }
                                             asChild
                                         >
-                                            <Link href={createStoreHref}>
+                                            <Link
+                                                href={buildStoreHref(plan.id)}
+                                            >
                                                 {plan.cta}
                                             </Link>
                                         </Button>

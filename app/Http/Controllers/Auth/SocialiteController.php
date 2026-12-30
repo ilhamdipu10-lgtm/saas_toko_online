@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\StoreProvisioner;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,11 +15,29 @@ use Throwable;
 
 class SocialiteController extends Controller
 {
-    public function redirectToGoogle(): RedirectResponse
+    public function redirectToGoogle(Request $request, StoreProvisioner $provisioner): RedirectResponse
     {
         if (blank(config('services.google.client_id'))) {
             return redirect()->route('login')
                 ->with('error', 'Login Google belum dikonfigurasi di server ini.');
+        }
+
+        $claimedSubdomain = $provisioner->sanitizeSubdomain($request->query('subdomain'));
+        if ($claimedSubdomain !== null) {
+            $plan = $request->query('plan');
+            $storeName = $request->query('store_name');
+
+            $request->session()->put('claimed_subdomain', $claimedSubdomain);
+            $request->session()->put(
+                'claimed_plan',
+                in_array($plan, ['starter', 'pro', 'business'], true) ? $plan : 'starter',
+            );
+            $request->session()->put(
+                'claimed_store_name',
+                is_string($storeName) ? Str::limit(trim($storeName), 80, '') : null,
+            );
+        } else {
+            $request->session()->forget(['claimed_subdomain', 'claimed_plan', 'claimed_store_name']);
         }
 
         $driver = Socialite::driver('google')->scopes(['openid', 'email', 'profile']);
@@ -31,7 +50,7 @@ class SocialiteController extends Controller
         return $driver->redirect();
     }
 
-    public function handleGoogleCallback(Request $request): RedirectResponse
+    public function handleGoogleCallback(Request $request, StoreProvisioner $provisioner): RedirectResponse
     {
         try {
             $socialUser = Socialite::driver('google')->user();
@@ -86,6 +105,42 @@ class SocialiteController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+
+        $claimedSubdomain = $request->session()->pull('claimed_subdomain');
+        $claimedPlan = (string) $request->session()->pull('claimed_plan', 'starter');
+        $claimedStoreName = $request->session()->pull('claimed_store_name');
+
+        if (is_string($claimedSubdomain) && $claimedSubdomain !== '') {
+            $availabilityError = $provisioner->validateSubdomainAvailability($claimedSubdomain);
+            if ($availabilityError !== null) {
+                return redirect()->route('stores.create', ['subdomain' => $claimedSubdomain])
+                    ->with('error', $availabilityError);
+            }
+
+            $storeName = is_string($claimedStoreName) && trim($claimedStoreName) !== ''
+                ? trim($claimedStoreName)
+                : $provisioner->defaultStoreName($claimedSubdomain);
+            $plan = in_array($claimedPlan, ['starter', 'pro', 'business'], true)
+                ? $claimedPlan
+                : 'starter';
+
+            try {
+                $tenant = $provisioner->provision(
+                    owner: $user,
+                    name: $storeName,
+                    subdomain: $claimedSubdomain,
+                    plan: $plan,
+                );
+
+                return redirect()->route('dashboard')
+                    ->with('success', 'Toko "'.$tenant->name.'" berhasil didaftarkan di '.$tenant->primaryDomain());
+            } catch (Throwable $e) {
+                report($e);
+
+                return redirect()->route('stores.create', ['subdomain' => $claimedSubdomain])
+                    ->with('error', 'Gagal mendaftarkan toko. Silakan coba lagi.');
+            }
+        }
 
         return redirect()->intended(route('dashboard'));
     }

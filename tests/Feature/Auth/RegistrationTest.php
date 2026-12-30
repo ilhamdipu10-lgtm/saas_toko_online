@@ -1,15 +1,36 @@
 <?php
 
+use App\Models\Tenant;
+use App\Models\Tenant\Product;
+use App\Models\User;
+use Illuminate\Support\Facades\File;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::registration());
 });
 
+afterEach(function (): void {
+    if (function_exists('tenancy') && tenancy()->initialized) {
+        tenancy()->end();
+    }
+});
+
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
 
     $response->assertOk();
+});
+
+test('registration screen receives claimed subdomain from query', function () {
+    $response = $this->get(route('register', ['subdomain' => 'kopi-senja-baru', 'plan' => 'pro']));
+
+    $response->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('auth/register')
+            ->where('claimedSubdomain', 'kopi-senja-baru')
+            ->where('claimedPlan', 'pro')
+        );
 });
 
 test('new users can register', function () {
@@ -22,4 +43,82 @@ test('new users can register', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+});
+
+test('new users registering with a claimed subdomain get their store provisioned automatically', function () {
+    config()->set('services.recaptcha.enabled', false);
+
+    $subdomain = 'toko-klaim-uji';
+    $host = $subdomain.'.'.config('tenancy.domain_suffix');
+
+    $response = $this->post(route('register.store'), [
+        'name' => 'Pemilik Klaim',
+        'email' => 'klaim@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'subdomain' => $subdomain,
+        'store_name' => 'Toko Klaim Uji',
+        'plan' => 'pro',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('dashboard', absolute: false));
+
+    $user = User::where('email', 'klaim@example.com')->first();
+    expect($user)->not->toBeNull();
+
+    $tenant = Tenant::query()
+        ->whereHas('domains', fn ($query) => $query->where('domain', $host))
+        ->first();
+
+    expect($tenant)->not->toBeNull();
+    expect($tenant->owner_id)->toBe($user->id);
+    expect($tenant->name)->toBe('Toko Klaim Uji');
+    expect($tenant->plan)->toBe('pro');
+
+    try {
+        $databaseFile = database_path($tenant->database()->getName());
+        expect(File::exists($databaseFile))->toBeTrue();
+        expect($tenant->run(fn (): int => Product::count()))->toBeGreaterThan(0);
+    } finally {
+        $tenant->delete();
+    }
+});
+
+test('registration fails without creating an orphan user when claimed subdomain is taken or reserved', function () {
+    config()->set('services.recaptcha.enabled', false);
+
+    $owner = User::factory()->create();
+    $takenSubdomain = 'sudah-dipakai-uji';
+    $takenTenant = Tenant::create([
+        'owner_id' => $owner->id,
+        'name' => 'Toko Terdaftar',
+        'plan' => 'starter',
+    ]);
+    $takenTenant->createDomain(['domain' => $takenSubdomain.'.'.config('tenancy.domain_suffix')]);
+
+    try {
+        $this->from('/register')->post(route('register.store'), [
+            'name' => 'Calon Duplikat',
+            'email' => 'duplikat@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'subdomain' => $takenSubdomain,
+        ])->assertSessionHasErrors('subdomain');
+
+        expect(User::where('email', 'duplikat@example.com')->exists())->toBeFalse();
+        $this->assertGuest();
+
+        $this->from('/register')->post(route('register.store'), [
+            'name' => 'Calon Reserved',
+            'email' => 'reserved@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'subdomain' => 'admin',
+        ])->assertSessionHasErrors('subdomain');
+
+        expect(User::where('email', 'reserved@example.com')->exists())->toBeFalse();
+    } finally {
+        $takenTenant->delete();
+    }
 });

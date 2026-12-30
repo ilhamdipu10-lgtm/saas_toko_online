@@ -30,16 +30,23 @@ const planOptions = [
 
 export default function CreateStore() {
     const page = usePage();
-    const suffix = (page.props.suffix as string | undefined) ?? 'saas-toko-online.test';
+    const suffix =
+        (page.props.suffix as string | undefined) ?? 'saas-toko-online.test';
+    const initialSubdomain =
+        (page.props.initialSubdomain as string | null | undefined) ?? '';
+    const initialPlan =
+        (page.props.initialPlan as string | undefined) ?? 'starter';
 
     const form = useForm({
         name: '',
-        subdomain: '',
-        plan: 'starter',
+        subdomain: initialSubdomain,
+        plan: initialPlan,
         description: '',
     });
 
-    const subdomain = form.data.subdomain.toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const subdomain = form.data.subdomain
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, '');
     const previewHost = `${subdomain || 'tokoku'}.${suffix}`;
 
     const submit = (event: React.FormEvent) => {
@@ -60,8 +67,9 @@ export default function CreateStore() {
                         Buat Toko Baru
                     </h1>
                     <p className="mt-2 text-sm leading-relaxed text-slate-500">
-                        Database khusus dan subdomain untuk tokomu akan dibuat otomatis. Kamu
-                        bisa langsung mengedit produk contohnya sesudah toko jadi.
+                        Database khusus dan subdomain untuk tokomu akan dibuat
+                        otomatis. Kamu bisa langsung mengedit produk contohnya
+                        sesudah toko jadi.
                     </p>
                 </div>
 
@@ -75,22 +83,33 @@ export default function CreateStore() {
                         <Input
                             id="name"
                             value={form.data.name}
-                            onChange={(event) => form.setData('name', event.target.value)}
+                            onChange={(event) =>
+                                form.setData('name', event.target.value)
+                            }
                             placeholder="cth: Toko Berkah Nusantara"
                             required
                         />
                         {form.errors.name && (
-                            <p className="text-sm text-red-600">{form.errors.name}</p>
+                            <p className="text-sm text-red-600">
+                                {form.errors.name}
+                            </p>
                         )}
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="subdomain">Alamat Etalase (Subdomain)</Label>
+                        <Label htmlFor="subdomain">
+                            Alamat Etalase (Subdomain)
+                        </Label>
                         <div className="flex overflow-hidden rounded-md border border-slate-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/30">
                             <Input
                                 id="subdomain"
                                 value={form.data.subdomain}
-                                onChange={(event) => form.setData('subdomain', event.target.value)}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'subdomain',
+                                        event.target.value,
+                                    )
+                                }
                                 placeholder="tokoku"
                                 required
                                 className="border-0 shadow-none focus-visible:ring-0"
@@ -100,17 +119,26 @@ export default function CreateStore() {
                             </span>
                         </div>
                         <p className="text-xs text-slate-500">
-                            Huruf kecil, angka, dan tanda hubung. Alamatmu nanti:{' '}
-                            <span className="font-medium text-slate-700">{previewHost}</span>
+                            Huruf kecil, angka, dan tanda hubung. Alamatmu
+                            nanti:{' '}
+                            <span className="font-medium text-slate-700">
+                                {previewHost}
+                            </span>
                         </p>
                         {form.errors.subdomain && (
-                            <p className="text-sm text-red-600">{form.errors.subdomain}</p>
+                            <p className="text-sm text-red-600">
+                                {form.errors.subdomain}
+                            </p>
                         )}
                     </div>
 
                     <div className="space-y-2">
                         <Label>Paket</Label>
-                        <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Paket">
+                        <div
+                            className="grid gap-3 sm:grid-cols-3"
+                            role="radiogroup"
+                            aria-label="Paket"
+                        >
                             {planOptions.map((plan) => {
                                 const selected = form.data.plan === plan.id;
                                 return (
@@ -119,7 +147,9 @@ export default function CreateStore() {
                                         type="button"
                                         role="radio"
                                         aria-checked={selected}
-                                        onClick={() => form.setData('plan', plan.id)}
+                                        onClick={() =>
+                                            form.setData('plan', plan.id)
+                                        }
                                         className={cn(
                                             'relative rounded-xl border p-4 text-left transition-colors',
                                             selected
@@ -132,7 +162,9 @@ export default function CreateStore() {
                                                 <Check className="size-3" />
                                             </span>
                                         )}
-                                        <span className="block font-semibold">{plan.name}</span>
+                                        <span className="block font-semibold">
+                                            {plan.name}
+                                        </span>
                                         <span className="mt-0.5 block text-sm font-medium text-slate-700">
                                             {plan.price}
                                         </span>
@@ -144,27 +176,41 @@ export default function CreateStore() {
                             })}
                         </div>
                         {form.errors.plan && (
-                            <p className="text-sm text-red-600">{form.errors.plan}</p>
+                            <p className="text-sm text-red-600">
+                                {form.errors.plan}
+                            </p>
                         )}
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="description">Deskripsi Singkat (opsional)</Label>
+                        <Label htmlFor="description">
+                            Deskripsi Singkat (opsional)
+                        </Label>
                         <Textarea
                             id="description"
                             value={form.data.description}
-                            onChange={(event) => form.setData('description', event.target.value)}
+                            onChange={(event) =>
+                                form.setData('description', event.target.value)
+                            }
                             placeholder="Ceritakan toko kamu dalam satu-dua kalimat…"
                             rows={3}
                         />
                         {form.errors.description && (
-                            <p className="text-sm text-red-600">{form.errors.description}</p>
+                            <p className="text-sm text-red-600">
+                                {form.errors.description}
+                            </p>
                         )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
-                        <Button type="submit" disabled={form.processing} size="lg">
-                            {form.processing ? 'Membuat toko…' : 'Buat Toko Saya'}
+                        <Button
+                            type="submit"
+                            disabled={form.processing}
+                            size="lg"
+                        >
+                            {form.processing
+                                ? 'Membuat toko…'
+                                : 'Buat Toko Saya'}
                         </Button>
                         <Link
                             href={dashboard('saas-toko-online.test')}
