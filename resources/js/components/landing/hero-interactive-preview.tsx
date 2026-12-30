@@ -2,170 +2,269 @@ import {
     Check,
     LayoutDashboard,
     MessageCircle,
-    Package,
+    Minus,
+    Plus,
     ShoppingBag,
-    ShoppingCart,
-    Sparkles,
     Store,
-    TrendingUp,
 } from 'lucide-react';
 import { useState } from 'react';
-import { ProductImage } from '@/components/storefront/product-image';
-import { Badge } from '@/components/ui/badge';
 import { formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-type ThemePreset = {
+type StorePreset = {
     id: string;
     label: string;
-    color: string;
-    softBg: string;
     storeName: string;
     tagline: string;
-    subdomain: string;
+    defaultSubdomain: string;
+    accentColor: string;
+    items: Array<{
+        id: string;
+        name: string;
+        meta: string;
+        price: number;
+        compareAt?: number;
+        badge?: string;
+    }>;
 };
 
-const themePresets: ThemePreset[] = [
+const storePresets: StorePreset[] = [
     {
-        id: 'emerald',
-        label: 'Zamrud',
-        color: '#047857',
-        softBg: 'bg-emerald-50 text-emerald-700',
-        storeName: 'Toko Berkah Nusantara',
-        tagline: 'Sembako & hasil bumi segar setiap hari',
-        subdomain: 'berkah.tokoku.id',
-    },
-    {
-        id: 'indigo',
-        label: 'Indigo',
-        color: '#4338CA',
-        softBg: 'bg-indigo-50 text-indigo-700',
-        storeName: 'Karsa Studio Apparel',
-        tagline: 'Koleksi kasual lokal berkualitas premium',
-        subdomain: 'karsa.tokoku.id',
-    },
-    {
-        id: 'amber',
-        label: 'Kopi',
-        color: '#B45309',
-        softBg: 'bg-amber-50 text-amber-800',
+        id: 'kopi',
+        label: 'Kuliner & Kopi',
         storeName: 'Kopi Senja Roastery',
-        tagline: 'Biji kopi nusantara sangrai mingguan',
-        subdomain: 'kopisenja.tokoku.id',
+        tagline: 'Biji kopi sangrai mingguan & kue rumahan',
+        defaultSubdomain: 'kopisenja',
+        accentColor: '#0F766E',
+        items: [
+            {
+                id: 'robusta',
+                name: 'Biji Kopi Robusta 200g',
+                meta: 'Stok 42 • Sangrai medium-dark',
+                price: 32000,
+                compareAt: 38000,
+                badge: 'Contoh Promo',
+            },
+            {
+                id: 'sourdough',
+                name: 'Roti Sourdough Panggang',
+                meta: 'Stok 14 • Matang tiap pagi',
+                price: 45000,
+                badge: 'Terlaris',
+            },
+            {
+                id: 'coldbrew',
+                name: 'Cold Brew Botol 500ml',
+                meta: 'Stok 20 • Siap kirim instan',
+                price: 28000,
+            },
+            {
+                id: 'teh',
+                name: 'Teh Melati Celup 25s',
+                meta: 'Stok 60 • Kemasan kaleng',
+                price: 14500,
+            },
+        ],
     },
     {
-        id: 'rose',
-        label: 'Mawar',
-        color: '#BE123C',
-        softBg: 'bg-rose-50 text-rose-700',
-        storeName: 'Dapur Kue Laris',
-        tagline: 'Kue rumahan hangat langsung dari oven',
-        subdomain: 'dapurkue.tokoku.id',
+        id: 'sembako',
+        label: 'Sembako',
+        storeName: 'Toko Berkah Nusantara',
+        tagline: 'Kebutuhan harian segar langsung antar',
+        defaultSubdomain: 'tokoberkah',
+        accentColor: '#9A3412',
+        items: [
+            {
+                id: 'beras',
+                name: 'Beras Premium 5kg',
+                meta: 'Stok 18 • Panen baru',
+                price: 68500,
+                compareAt: 76000,
+                badge: 'Promo',
+            },
+            {
+                id: 'susu',
+                name: 'Susu UHT Full Cream 1L',
+                meta: 'Stok 35 • Kemasan higienis',
+                price: 19500,
+            },
+            {
+                id: 'minyak',
+                name: 'Minyak Goreng 2L',
+                meta: 'Stok 24 • Harga grosir',
+                price: 36000,
+            },
+            {
+                id: 'gula',
+                name: 'Gula Pasir Kristal 1kg',
+                meta: 'Stok 50 • Siap COD sekitar',
+                price: 17500,
+            },
+        ],
+    },
+    {
+        id: 'fesyen',
+        label: 'Fesyen Lokal',
+        storeName: 'Karsa Studio Apparel',
+        tagline: 'Pakaian kasual katun lokal harian',
+        defaultSubdomain: 'karsastudio',
+        accentColor: '#1E3A8A',
+        items: [
+            {
+                id: 'kaos',
+                name: 'Kaos Katun Combed 24s',
+                meta: 'Stok 25 • Ukuran M / L / XL',
+                price: 115000,
+                compareAt: 135000,
+                badge: 'Baru',
+            },
+            {
+                id: 'kemeja',
+                name: 'Kemeja Linen Lengan Pendek',
+                meta: 'Stok 12 • Bahan sejuk',
+                price: 189000,
+            },
+            {
+                id: 'totebag',
+                name: 'Tote Bag Kanvas Tebal',
+                meta: 'Stok 30 • Muat laptop 14"',
+                price: 79000,
+            },
+            {
+                id: 'topi',
+                name: 'Topi Korduroi Natural',
+                meta: 'Stok 19 • Pengait kuningan',
+                price: 65000,
+            },
+        ],
     },
 ];
 
-const previewProducts = [
-    {
-        id: 1,
-        name: 'Beras Premium 5kg',
-        price: 68500,
-        compareAt: 76000,
-        badge: 'Terlaris',
-        image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?q=80&w=600&auto=format&fit=crop',
-    },
-    {
-        id: 2,
-        name: 'Kopi Robusta 200g',
-        price: 32000,
-        compareAt: 38000,
-        badge: 'Hemat 16%',
-        image: 'https://images.unsplash.com/photo-1447933601403-0c6688d55076?q=80&w=600&auto=format&fit=crop',
-    },
-    {
-        id: 3,
-        name: 'Susu UHT Full Cream',
-        price: 19500,
-        compareAt: null,
-        badge: null,
-        image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?q=80&w=600&auto=format&fit=crop',
-    },
-    {
-        id: 4,
-        name: 'Teh Melati Celup',
-        price: 14500,
-        compareAt: null,
-        badge: 'Baru',
-        image: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?q=80&w=600&auto=format&fit=crop',
-    },
-];
+type OrderStatus = 'Baru' | 'Diproses' | 'Selesai';
 
-const previewOrders = [
+const initialOwnerOrders: Array<{
+    code: string;
+    customer: string;
+    summary: string;
+    method: string;
+    total: number;
+    status: OrderStatus;
+}> = [
     {
         code: 'ORD-2048',
         customer: 'Rina Kusuma',
-        total: 137000,
+        summary: '2x Biji Kopi Robusta, 1x Roti Sourdough',
         method: 'Transfer + WA',
+        total: 109000,
         status: 'Baru',
-        statusClass:
-            'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
     },
     {
         code: 'ORD-2047',
         customer: 'Dimas Pratama',
-        total: 68500,
+        summary: '1x Beras Premium 5kg',
         method: 'COD',
+        total: 68500,
         status: 'Diproses',
-        statusClass:
-            'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300',
     },
     {
         code: 'ORD-2046',
         customer: 'Sari Wulandari',
-        total: 96000,
+        summary: '2x Cold Brew Botol 500ml',
         method: 'Transfer Bank',
+        total: 56000,
         status: 'Selesai',
-        statusClass:
-            'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
     },
 ];
 
-export function HeroInteractivePreview() {
-    const [activeTheme, setActiveTheme] = useState<ThemePreset>(
-        themePresets[0],
-    );
+const nextStatusMap: Record<OrderStatus, OrderStatus> = {
+    Baru: 'Diproses',
+    Diproses: 'Selesai',
+    Selesai: 'Baru',
+};
+
+const statusStyles: Record<OrderStatus, string> = {
+    Baru: 'border-[#D97706] bg-[#FEF3C7] text-[#92400E] dark:border-[#D97706]/50 dark:bg-[#78350F]/40 dark:text-[#FCD34D]',
+    Diproses:
+        'border-[#0F766E] bg-[#CCFBF1] text-[#115E59] dark:border-[#14B8A6]/40 dark:bg-[#134E4A]/50 dark:text-[#5EEAD4]',
+    Selesai:
+        'border-[#15803D] bg-[#DCFCE7] text-[#166534] dark:border-[#22C55E]/40 dark:bg-[#14532D]/50 dark:text-[#86EFAC]',
+};
+
+export function HeroInteractivePreview({
+    liveSubdomain,
+    hasTypedSubdomain = false,
+}: {
+    liveSubdomain?: string;
+    hasTypedSubdomain?: boolean;
+}) {
+    const [presetIndex, setPresetIndex] = useState(0);
     const [activeTab, setActiveTab] = useState<'storefront' | 'dashboard'>(
         'storefront',
     );
-    const [cartItems, setCartItems] = useState<number[]>([1]);
+    const [quantities, setQuantities] = useState<Record<string, number>>({
+        robusta: 2,
+        sourdough: 1,
+        beras: 1,
+        kaos: 1,
+    });
+    const [showWaReceipt, setShowWaReceipt] = useState(false);
+    const [ownerOrders, setOwnerOrders] = useState(initialOwnerOrders);
 
-    const toggleCart = (productId: number) => {
-        setCartItems((prev) =>
-            prev.includes(productId)
-                ? prev.filter((id) => id !== productId)
-                : [...prev, productId],
+    const activePreset = storePresets[presetIndex];
+    const displayedSubdomain =
+        hasTypedSubdomain && liveSubdomain
+            ? liveSubdomain
+            : activePreset.defaultSubdomain;
+
+    const adjustQty = (itemId: string, delta: number) => {
+        setQuantities((prev) => {
+            const next = Math.max(0, (prev[itemId] ?? 0) + delta);
+            return { ...prev, [itemId]: next };
+        });
+    };
+
+    const selectedItems = activePreset.items
+        .map((item) => ({
+            ...item,
+            qty: quantities[item.id] ?? 0,
+        }))
+        .filter((item) => item.qty > 0);
+
+    const totalItems = selectedItems.reduce((sum, item) => sum + item.qty, 0);
+    const totalAmount = selectedItems.reduce(
+        (sum, item) => sum + item.price * item.qty,
+        0,
+    );
+
+    const cycleOrderStatus = (code: string) => {
+        setOwnerOrders((prev) =>
+            prev.map((order) =>
+                order.code === code
+                    ? { ...order, status: nextStatusMap[order.status] }
+                    : order,
+            ),
         );
     };
 
     return (
-        <div className="relative">
-            {/* Soft ambient glow behind mockup */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl opacity-25 blur-2xl transition-colors duration-500"
-                style={{ backgroundColor: activeTheme.color }}
-            />
-
-            {/* Interactive Controls Bar above mockup */}
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-                <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 text-xs font-medium dark:bg-slate-800">
+        <div className="space-y-3">
+            {/* Switcher bar: Storefront vs Owner + 3 UMKM presets */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <div
+                    className="inline-flex border border-[#D8CFC0] bg-[#FBF8F3] p-0.5 text-xs font-medium dark:border-[#362E27] dark:bg-[#120F0D]"
+                    role="tablist"
+                    aria-label="Mode pratinjau Tokoku"
+                >
                     <button
                         type="button"
+                        role="tab"
+                        aria-selected={activeTab === 'storefront'}
                         onClick={() => setActiveTab('storefront')}
                         className={cn(
-                            'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 transition-all',
+                            'inline-flex items-center gap-1.5 px-3 py-1.5 transition-colors',
                             activeTab === 'storefront'
-                                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-950 dark:text-white'
-                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white',
+                                ? 'bg-[#181411] text-[#FBF8F3] dark:bg-[#FBF8F3] dark:text-[#181411]'
+                                : 'text-[#5C5248] hover:text-[#181411] dark:text-[#B5AAA0] dark:hover:text-[#FBF8F3]',
                         )}
                     >
                         <ShoppingBag className="size-3.5" />
@@ -173,12 +272,14 @@ export function HeroInteractivePreview() {
                     </button>
                     <button
                         type="button"
+                        role="tab"
+                        aria-selected={activeTab === 'dashboard'}
                         onClick={() => setActiveTab('dashboard')}
                         className={cn(
-                            'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 transition-all',
+                            'inline-flex items-center gap-1.5 px-3 py-1.5 transition-colors',
                             activeTab === 'dashboard'
-                                ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-950 dark:text-white'
-                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white',
+                                ? 'bg-[#181411] text-[#FBF8F3] dark:bg-[#FBF8F3] dark:text-[#181411]'
+                                : 'text-[#5C5248] hover:text-[#181411] dark:text-[#B5AAA0] dark:hover:text-[#FBF8F3]',
                         )}
                     >
                         <LayoutDashboard className="size-3.5" />
@@ -186,296 +287,270 @@ export function HeroInteractivePreview() {
                     </button>
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                    <span className="hidden text-[11px] font-medium text-slate-500 sm:inline dark:text-slate-400">
-                        Tema:
-                    </span>
-                    {themePresets.map((preset) => {
-                        const selected = preset.id === activeTheme.id;
+                <div
+                    className="flex flex-wrap items-center gap-1.5"
+                    aria-label="Contoh jenis usaha"
+                >
+                    {storePresets.map((preset, idx) => {
+                        const selected = idx === presetIndex;
                         return (
                             <button
                                 key={preset.id}
                                 type="button"
-                                onClick={() => setActiveTheme(preset)}
-                                title={`Tema ${preset.label}`}
-                                aria-label={`Pilih tema warna ${preset.label}`}
+                                onClick={() => {
+                                    setPresetIndex(idx);
+                                    setShowWaReceipt(false);
+                                }}
                                 className={cn(
-                                    'flex size-6 items-center justify-center rounded-full transition-transform',
+                                    'inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium transition-colors',
                                     selected
-                                        ? 'scale-110 ring-2 ring-slate-900 ring-offset-2 dark:ring-white dark:ring-offset-slate-900'
-                                        : 'opacity-80 hover:opacity-100',
+                                        ? 'border-[#181411] bg-[#181411] text-[#FBF8F3] dark:border-[#FBF8F3] dark:bg-[#FBF8F3] dark:text-[#181411]'
+                                        : 'border-[#D8CFC0] bg-[#FBF8F3] text-[#4E453D] hover:border-[#181411] dark:border-[#362E27] dark:bg-[#120F0D] dark:text-[#B5AAA0] dark:hover:border-[#FBF8F3]',
                                 )}
-                                style={{ backgroundColor: preset.color }}
                             >
-                                {selected && (
-                                    <Check className="size-3 text-white" />
-                                )}
+                                <span
+                                    className="size-2 rounded-full"
+                                    style={{
+                                        backgroundColor: preset.accentColor,
+                                    }}
+                                />
+                                {preset.label}
                             </button>
                         );
                     })}
                 </div>
             </div>
 
-            {/* Browser Window Frame */}
-            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/50">
-                <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/90 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-950/80">
-                    <div className="flex items-center gap-1.5">
-                        <span className="size-2.5 rounded-full bg-rose-400" />
-                        <span className="size-2.5 rounded-full bg-amber-400" />
-                        <span className="size-2.5 rounded-full bg-emerald-400" />
-                    </div>
-                    <div className="flex min-w-0 flex-1 items-center justify-center">
-                        <span className="truncate rounded-md border border-slate-200/80 bg-white px-3 py-1 text-[11px] font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-                            {activeTab === 'storefront'
-                                ? `https://${activeTheme.subdomain}`
-                                : `tokoku.id/stores/${activeTheme.id}/orders`}
+            {/* Order Ticket / Counter Board */}
+            <div className="overflow-hidden rounded-2xl border border-[#D8CFC0] bg-white shadow-[0_24px_48px_-20px_rgba(24,20,17,0.16)] dark:border-[#362E27] dark:bg-[#211C18] dark:shadow-[0_24px_48px_-20px_rgba(0,0,0,0.65)]">
+                {/* Colored Store Fascia Header */}
+                <div
+                    className="flex items-center justify-between gap-3 px-5 py-4 text-white transition-colors duration-300"
+                    style={{ backgroundColor: activePreset.accentColor }}
+                >
+                    <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/15">
+                            <Store className="size-4.5" />
                         </span>
+                        <div className="min-w-0">
+                            <p className="truncate font-display text-lg leading-tight font-bold">
+                                {activePreset.storeName}
+                            </p>
+                            <p className="truncate text-xs text-white/85">
+                                {displayedSubdomain}.saas-toko-online.test
+                            </p>
+                        </div>
                     </div>
-                    <span className="hidden text-[11px] font-medium text-emerald-700 sm:inline dark:text-emerald-400">
-                        SSL Aktif
+                    <span className="shrink-0 rounded-full border border-white/35 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide">
+                        {activeTab === 'storefront' ? 'Buka' : 'Admin Toko'}
                     </span>
                 </div>
 
                 {activeTab === 'storefront' ? (
-                    <div className="bg-white p-4 sm:p-5 dark:bg-slate-900">
-                        {/* Store Header */}
-                        <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
-                            <div className="flex min-w-0 items-center gap-2.5">
-                                <span
-                                    className="flex size-9 shrink-0 items-center justify-center rounded-xl text-white transition-colors duration-300"
-                                    style={{
-                                        backgroundColor: activeTheme.color,
-                                    }}
-                                >
-                                    <Store className="size-4.5" />
-                                </span>
-                                <div className="min-w-0 leading-tight">
-                                    <p className="truncate text-sm font-bold text-slate-900 dark:text-white">
-                                        {activeTheme.storeName}
-                                    </p>
-                                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                                        {activeTheme.tagline}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="flex shrink-0 items-center gap-2">
-                                <span
-                                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-white transition-colors duration-300"
-                                    style={{
-                                        backgroundColor: activeTheme.color,
-                                    }}
-                                >
-                                    <ShoppingCart className="size-3.5" />
-                                    {cartItems.length}
-                                </span>
-                            </div>
+                    <div>
+                        <div className="flex items-center justify-between border-b border-dashed border-[#E5DDD0] bg-[#FAF6EE] px-5 py-2.5 text-xs text-[#5C5248] dark:border-[#362E27] dark:bg-[#191512] dark:text-[#B5AAA0]">
+                            <span>{activePreset.tagline}</span>
+                            <span className="font-semibold text-[#181411] dark:text-[#FBF8F3]">
+                                Simulasi interaktif
+                            </span>
                         </div>
 
-                        {/* Interactive Product Grid */}
-                        <div className="mt-4 grid grid-cols-2 gap-3">
-                            {previewProducts.map((product) => {
-                                const inCart = cartItems.includes(product.id);
+                        <div className="divide-y divide-dashed divide-[#E5DDD0] px-5 dark:divide-[#362E27]">
+                            {activePreset.items.map((item) => {
+                                const qty = quantities[item.id] ?? 0;
                                 return (
                                     <div
-                                        key={product.id}
-                                        className="group flex flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white transition-all hover:border-slate-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-950/70 dark:hover:border-slate-700"
+                                        key={item.id}
+                                        className="flex items-center justify-between gap-3 py-3.5"
                                     >
-                                        <div className="relative">
-                                            <ProductImage
-                                                src={product.image}
-                                                alt={product.name}
-                                                className="aspect-[4/3] w-full object-cover"
-                                            />
-                                            {product.badge && (
-                                                <span
-                                                    className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white shadow-xs"
-                                                    style={{
-                                                        backgroundColor:
-                                                            activeTheme.color,
-                                                    }}
-                                                >
-                                                    {product.badge}
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="flex flex-1 flex-col justify-between p-2.5">
-                                            <div>
-                                                <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
-                                                    {product.name}
+                                        <div className="min-w-0">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <p className="truncate text-sm font-semibold text-[#181411] dark:text-[#FBF8F3]">
+                                                    {item.name}
                                                 </p>
-                                                <div className="mt-0.5 flex items-baseline gap-1.5">
-                                                    <span className="text-xs font-bold text-slate-900 dark:text-white">
-                                                        {formatRupiah(
-                                                            product.price,
-                                                        )}
+                                                {item.badge && (
+                                                    <span className="border border-[#D8CFC0] bg-[#F4EDE2] px-1.5 py-0.5 text-[10px] font-semibold text-[#9A3412] dark:border-[#3D342C] dark:bg-[#2A231E] dark:text-[#FB923C]">
+                                                        {item.badge}
                                                     </span>
-                                                    {product.compareAt && (
-                                                        <span className="text-[10px] text-slate-400 line-through dark:text-slate-500">
-                                                            {formatRupiah(
-                                                                product.compareAt,
-                                                            )}
-                                                        </span>
-                                                    )}
-                                                </div>
+                                                )}
+                                            </div>
+                                            <p className="mt-0.5 text-xs text-[#6B5F53] dark:text-[#A3988D]">
+                                                {item.meta}
+                                            </p>
+                                        </div>
+
+                                        <div className="flex shrink-0 items-center gap-3">
+                                            <div className="text-right tabular-nums">
+                                                <p className="font-display text-sm font-bold text-[#9A3412] dark:text-[#FB923C]">
+                                                    {formatRupiah(item.price)}
+                                                </p>
+                                                {item.compareAt && (
+                                                    <p className="text-[11px] text-[#8B7F73] line-through">
+                                                        {formatRupiah(
+                                                            item.compareAt,
+                                                        )}
+                                                    </p>
+                                                )}
                                             </div>
 
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    toggleCart(product.id)
-                                                }
-                                                className={cn(
-                                                    'mt-2 flex w-full items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-all',
-                                                    inCart
-                                                        ? 'bg-slate-900 text-white dark:bg-indigo-600'
-                                                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
-                                                )}
-                                            >
-                                                {inCart ? (
-                                                    <>
-                                                        <Check className="size-3" />
-                                                        Di Keranjang
-                                                    </>
-                                                ) : (
-                                                    '+ Tambah'
-                                                )}
-                                            </button>
+                                            <div className="inline-flex items-center border border-[#D8CFC0] bg-[#FBF8F3] dark:border-[#3D342C] dark:bg-[#171310]">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        adjustQty(item.id, -1)
+                                                    }
+                                                    aria-label={`Kurangi ${item.name}`}
+                                                    className="flex size-7 items-center justify-center text-[#5C5248] transition-colors hover:bg-[#181411] hover:text-white dark:text-[#B5AAA0] dark:hover:bg-[#FBF8F3] dark:hover:text-[#181411]"
+                                                >
+                                                    <Minus className="size-3" />
+                                                </button>
+                                                <span className="w-6 text-center text-xs font-semibold text-[#181411] tabular-nums dark:text-[#FBF8F3]">
+                                                    {qty}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        adjustQty(item.id, 1)
+                                                    }
+                                                    aria-label={`Tambah ${item.name}`}
+                                                    className="flex size-7 items-center justify-center text-[#5C5248] transition-colors hover:bg-[#181411] hover:text-white dark:text-[#B5AAA0] dark:hover:bg-[#FBF8F3] dark:hover:text-[#181411]"
+                                                >
+                                                    <Plus className="size-3" />
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 );
                             })}
                         </div>
 
-                        {/* Bottom Interactive Bar */}
-                        <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-slate-950/70">
-                            <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                                <MessageCircle className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                                Tombol WhatsApp & Checkout siap pakai
-                            </span>
-                            <span
-                                className="font-semibold"
-                                style={{ color: activeTheme.color }}
-                            >
-                                Coba klik produk ↑
-                            </span>
+                        {/* Ticket Footer with Live Total + WA Preview */}
+                        <div className="border-t border-[#E5DDD0] bg-[#FAF6EE] px-5 py-4 dark:border-[#362E27] dark:bg-[#191512]">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="tabular-nums">
+                                    <p className="text-xs text-[#6B5F53] dark:text-[#A3988D]">
+                                        {totalItems} item • Komisi platform{' '}
+                                        <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                                            Rp0
+                                        </span>
+                                    </p>
+                                    <p className="font-display text-lg font-bold text-[#181411] dark:text-[#FBF8F3]">
+                                        Total {formatRupiah(totalAmount)}
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setShowWaReceipt((open) => !open)
+                                    }
+                                    disabled={totalItems === 0}
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0D625B] disabled:cursor-not-allowed disabled:opacity-45"
+                                >
+                                    <MessageCircle className="size-3.5" />
+                                    {showWaReceipt
+                                        ? 'Tutup Nota WA'
+                                        : 'Pratinjau Nota WA'}
+                                </button>
+                            </div>
+
+                            {showWaReceipt && totalItems > 0 && (
+                                <div className="mt-3 rounded-lg border border-dashed border-[#0F766E]/40 bg-white p-3 text-xs leading-relaxed text-[#181411] dark:border-[#14B8A6]/40 dark:bg-[#120F0D] dark:text-[#EAE3D9]">
+                                    <p className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                                        Ringkasan pesanan otomatis ke WhatsApp:
+                                    </p>
+                                    <p className="mt-1">
+                                        Halo {activePreset.storeName}, saya mau
+                                        pesan:{' '}
+                                        {selectedItems
+                                            .map(
+                                                (item) =>
+                                                    `${item.qty}x ${item.name}`,
+                                            )
+                                            .join(', ')}{' '}
+                                        (Total {formatRupiah(totalAmount)} —
+                                        COD/Transfer).
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     </div>
                 ) : (
-                    <div className="bg-slate-50/70 p-4 sm:p-5 dark:bg-slate-900">
-                        {/* Owner Dashboard Header */}
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                                    Ringkasan Toko • {activeTheme.storeName}
+                    <div>
+                        <div className="grid grid-cols-3 divide-x divide-[#E5DDD0] border-b border-[#E5DDD0] bg-[#FAF6EE] dark:divide-[#362E27] dark:border-[#362E27] dark:bg-[#191512]">
+                            <div className="p-3.5 tabular-nums">
+                                <p className="text-[11px] text-[#6B5F53] dark:text-[#A3988D]">
+                                    Omzet Masuk
                                 </p>
-                                <p className="text-base font-bold text-slate-900 dark:text-white">
-                                    Dashboard Pemilik
-                                </p>
-                            </div>
-                            <Badge className="border-0 bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
-                                <Sparkles className="mr-1 size-3" />
-                                Toko Online Aktif
-                            </Badge>
-                        </div>
-
-                        {/* Mini KPIs */}
-                        <div className="mt-4 grid grid-cols-3 gap-2.5">
-                            <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950/70">
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                    Omzet Hari Ini
-                                </p>
-                                <p className="mt-1 text-sm font-bold text-slate-900 sm:text-base dark:text-white">
-                                    Rp1,84 jt
-                                </p>
-                                <p className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                                    <TrendingUp className="size-3" />
-                                    +24%
+                                <p className="mt-0.5 font-display text-base font-bold text-[#181411] dark:text-[#FBF8F3]">
+                                    Rp233.500
                                 </p>
                             </div>
-                            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-500/30 dark:bg-amber-500/10">
-                                <p className="text-[11px] text-amber-800 dark:text-amber-300">
-                                    Pesanan Baru
+                            <div className="p-3.5 tabular-nums">
+                                <p className="text-[11px] text-[#6B5F53] dark:text-[#A3988D]">
+                                    Potongan Komisi
                                 </p>
-                                <p className="mt-1 text-sm font-bold text-amber-950 sm:text-base dark:text-amber-200">
-                                    5 Order
-                                </p>
-                                <p className="mt-0.5 text-[10px] text-amber-700 dark:text-amber-400">
-                                    Siap diproses
+                                <p className="mt-0.5 font-display text-base font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                                    Rp0 (0%)
                                 </p>
                             </div>
-                            <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950/70">
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                    Produk Aktif
+                            <div className="p-3.5 tabular-nums">
+                                <p className="text-[11px] text-[#6B5F53] dark:text-[#A3988D]">
+                                    Database Toko
                                 </p>
-                                <p className="mt-1 text-sm font-bold text-slate-900 sm:text-base dark:text-white">
-                                    28 Item
-                                </p>
-                                <p className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
-                                    <Package className="size-3" />
-                                    Stok aman
+                                <p className="mt-0.5 flex items-center gap-1 font-display text-base font-bold text-[#181411] dark:text-[#FBF8F3]">
+                                    <Check className="size-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                                    Terisolasi
                                 </p>
                             </div>
                         </div>
 
-                        {/* Recent Orders List */}
-                        <div className="mt-4 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950/70">
-                            <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5 dark:border-slate-800">
-                                <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                                    Pesanan Masuk Terbaru
-                                </span>
-                                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                    Real-time
-                                </span>
-                            </div>
-                            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                                {previewOrders.map((order) => (
-                                    <div
-                                        key={order.code}
-                                        className="flex items-center justify-between gap-2 px-3.5 py-2.5"
-                                    >
-                                        <div className="min-w-0">
-                                            <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
-                                                {order.customer}
-                                            </p>
-                                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                                {order.code} • {order.method}
-                                            </p>
-                                        </div>
-                                        <div className="flex shrink-0 items-center gap-2.5">
-                                            <span className="text-xs font-bold text-slate-900 dark:text-white">
-                                                {formatRupiah(order.total)}
+                        <div className="divide-y divide-dashed divide-[#E5DDD0] px-5 dark:divide-[#362E27]">
+                            {ownerOrders.map((order) => (
+                                <div
+                                    key={order.code}
+                                    className="flex items-center justify-between gap-3 py-3.5"
+                                >
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-semibold text-[#181411] dark:text-[#FBF8F3]">
+                                            {order.customer}{' '}
+                                            <span className="font-normal text-[#6B5F53] tabular-nums dark:text-[#A3988D]">
+                                                • {order.code}
                                             </span>
-                                            <span
-                                                className={cn(
-                                                    'rounded-full px-2 py-0.5 text-[10px] font-semibold',
-                                                    order.statusClass,
-                                                )}
-                                            >
-                                                {order.status}
-                                            </span>
-                                        </div>
+                                        </p>
+                                        <p className="truncate text-xs text-[#6B5F53] dark:text-[#A3988D]">
+                                            {order.summary} ({order.method})
+                                        </p>
                                     </div>
-                                ))}
-                            </div>
+
+                                    <div className="flex shrink-0 items-center gap-2.5">
+                                        <span className="font-display text-sm font-bold text-[#181411] tabular-nums dark:text-[#FBF8F3]">
+                                            {formatRupiah(order.total)}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                cycleOrderStatus(order.code)
+                                            }
+                                            title="Klik untuk ubah status pesanan"
+                                            className={cn(
+                                                'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-opacity hover:opacity-85',
+                                                statusStyles[order.status],
+                                            )}
+                                        >
+                                            {order.status}
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="border-t border-[#E5DDD0] bg-[#FAF6EE] px-5 py-3 text-xs text-[#5C5248] dark:border-[#362E27] dark:bg-[#191512] dark:text-[#B5AAA0]">
+                            Klik badge status pesanan di atas untuk simulasi
+                            pembaruan status order.
                         </div>
                     </div>
                 )}
-            </div>
-
-            {/* Floating Live Notification Pill */}
-            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 shadow-lg shadow-slate-900/5 sm:absolute sm:-bottom-5 sm:-left-5 sm:mt-0 sm:max-w-xs dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">
-                    <MessageCircle className="size-4" />
-                </span>
-                <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">
-                        Order baru masuk via Web & WhatsApp
-                    </p>
-                    <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                        0% komisi transaksi • Database terisolasi
-                    </p>
-                </div>
             </div>
         </div>
     );

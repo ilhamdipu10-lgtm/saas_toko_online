@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T14:52:00.000Z",
+  "title": "Design System: Tokoku",
+  "extensions": {
+    "colorMeta": {
+      "alabaster-ground": {
+        "role": "neutral",
+        "displayName": "Alabaster Ground",
+        "canonical": "#fbf8f3",
+        "tonalRamp": [
+          "#181411",
+          "#2e2722",
+          "#5c5248",
+          "#8b7f73",
+          "#d8cfc0",
+          "#e5ddd0",
+          "#f4ede2",
+          "#fbf8f3"
+        ]
+      },
+      "counter-tray": {
+        "role": "neutral",
+        "displayName": "Counter Tray",
+        "canonical": "#f4ede2",
+        "tonalRamp": [
+          "#1a1613",
+          "#362e27",
+          "#6b5f53",
+          "#9a8f84",
+          "#d8cfc0",
+          "#e5ddd0",
+          "#f4ede2",
+          "#faf6ee"
+        ]
+      },
+      "ticket-paper": {
+        "role": "neutral",
+        "displayName": "Ticket Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#120f0d",
+          "#211c18",
+          "#4e453d",
+          "#7c7166",
+          "#c9beb4",
+          "#e5ddd0",
+          "#f7f5ee",
+          "#ffffff"
+        ]
+      },
+      "espresso-ink": {
+        "role": "neutral",
+        "displayName": "Espresso Ink",
+        "canonical": "#181411",
+        "tonalRamp": [
+          "#120f0d",
+          "#181411",
+          "#2c2520",
+          "#4e453d",
+          "#7c7166",
+          "#b5aaa0",
+          "#e5ddd0",
+          "#fbf8f3"
+        ]
+      },
+      "roast-muted": {
+        "role": "neutral",
+        "displayName": "Roast Muted",
+        "canonical": "#5c5248",
+        "tonalRamp": [
+          "#181411",
+          "#2e2722",
+          "#4e453d",
+          "#5c5248",
+          "#7c7166",
+          "#a3988d",
+          "#d8cfc0",
+          "#f4ede2"
+        ]
+      },
+      "hairline-sand": {
+        "role": "neutral",
+        "displayName": "Hairline Sand",
+        "canonical": "#e5ddd0",
+        "tonalRamp": [
+          "#2e2722",
+          "#4e453d",
+          "#7c7166",
+          "#a3988d",
+          "#d8cfc0",
+          "#e5ddd0",
+          "#f4ede2",
+          "#fbf8f3"
+        ]
+      },
+      "border-stone": {
+        "role": "neutral",
+        "displayName": "Border Stone",
+        "canonical": "#d8cfc0",
+        "tonalRamp": [
+          "#2e2722",
+          "#4e453d",
+          "#7c7166",
+          "#a3988d",
+          "#c7bcae",
+          "#d8cfc0",
+          "#ede5d8",
+          "#fbf8f3"
+        ]
+      },
+      "terracotta-copper": {
+        "role": "primary",
+        "displayName": "Terracotta Copper",
+        "canonical": "#9a3412",
+        "tonalRamp": [
+          "#431407",
+          "#7c2d12",
+          "#9a3412",
+          "#c2410c",
+          "#ea580c",
+          "#fb923c",
+          "#fed7aa",
+          "#fff7ed"
+        ]
+      },
+      "terracotta-bright": {
+        "role": "primary",
+        "displayName": "Terracotta Bright",
+        "canonical": "#c2410c",
+        "tonalRamp": [
+          "#431407",
+          "#7c2d12",
+          "#9a3412",
+          "#c2410c",
+          "#ea580c",
+          "#fb923c",
+          "#fed7aa",
+          "#fff7ed"
+        ]
+      },
+      "ceramic-teal": {
+        "role": "secondary",
+        "displayName": "Ceramic Teal",
+        "canonical": "#0f766e",
+        "tonalRamp": [
+          "#042f2e",
+          "#115e59",
+          "#0f766e",
+          "#0d9488",
+          "#14b8a6",
+          "#2dd4bf",
+          "#99f6e4",
+          "#f0fdfa"
+        ]
+      },
+      "cobalt-apparel": {
+        "role": "tertiary",
+        "displayName": "Cobalt Apparel",
+        "canonical": "#1e3a8a",
+        "tonalRamp": [
+          "#172554",
+          "#1e3a8a",
+          "#1d4ed8",
+          "#2563eb",
+          "#3b82f6",
+          "#60a5fa",
+          "#bfdbfe",
+          "#eff6ff"
+        ]
+      },
+      "espresso-dark-ground": {
+        "role": "neutral",
+        "displayName": "Espresso Dark Ground",
+        "canonical": "#120f0d",
+        "tonalRamp": [
+          "#0a0807",
+          "#120f0d",
+          "#1a1613",
+          "#211c18",
+          "#362e27",
+          "#6b5f53",
+          "#b5aaa0",
+          "#f5efe6"
+        ]
+      },
+      "espresso-dark-tray": {
+        "role": "neutral",
+        "displayName": "Espresso Dark Tray",
+        "canonical": "#1a1613",
+        "tonalRamp": [
+          "#0a0807",
+          "#120f0d",
+          "#1a1613",
+          "#211c18",
+          "#362e27",
+          "#6b5f53",
+          "#b5aaa0",
+          "#f5efe6"
+        ]
+      },
+      "espresso-dark-card": {
+        "role": "neutral",
+        "displayName": "Espresso Dark Card",
+        "canonical": "#211c18",
+        "tonalRamp": [
+          "#0a0807",
+          "#120f0d",
+          "#1a1613",
+          "#211c18",
+          "#362e27",
+          "#6b5f53",
+          "#b5aaa0",
+          "#f5efe6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero thesis headlines only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings across landing bands."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card, workflow step, and store fascia titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Indonesian prose, comparison rows, and FAQ answers."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase tags, table headers, and footer headings."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ticket-elevation",
+        "value": "0 24px 48px -20px rgba(24, 20, 17, 0.16)",
+        "purpose": "Directional elevation for the interactive order ticket."
+      },
+      {
+        "name": "claim-bar",
+        "value": "0 12px 28px -18px rgba(24, 20, 17, 0.22)",
+        "purpose": "Grounding shadow under the hero subdomain claim bar."
+      },
+      {
+        "name": "pro-plan",
+        "value": "0 24px 48px -24px rgba(15, 118, 110, 0.22)",
+        "purpose": "Subtle lift for the featured Pro pricing board."
+      }
+    ],
+    "motion": [
+      {
+        "name": "color-shift",
+        "value": "background-color 0.3s ease, color 0.15s ease",
+        "purpose": "Smooth store preset fascia color shift and crisp button state transitions."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary Terracotta Copper call-to-action for store claiming and creation.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Klaim Toko</button>",
+      "css": ".ds-btn-primary { background: #9a3412; color: #fbf8f3; padding: 12px 20px; border-radius: 8px; border: none; font-family: 'Golos Text', sans-serif; font-weight: 600; font-size: 14px; cursor: pointer; transition: background-color 0.15s ease; } .ds-btn-primary:hover { background: #7c2d12; } .ds-btn-primary:focus-visible { outline: 2px solid #9a3412; outline-offset: 2px; }"
+    },
+    {
+      "name": "Espresso Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "High-contrast navigation CTA for starting free store creation.",
+      "html": "<button class=\"ds-btn-ink\" type=\"button\">Buat Toko Gratis</button>",
+      "css": ".ds-btn-ink { background: #181411; color: #fbf8f3; padding: 10px 18px; border-radius: 8px; border: none; font-family: 'Golos Text', sans-serif; font-weight: 600; font-size: 14px; cursor: pointer; transition: background-color 0.15s ease; } .ds-btn-ink:hover { background: #2c2520; } .ds-btn-ink:focus-visible { outline: 2px solid #181411; outline-offset: 2px; }"
+    },
+    {
+      "name": "WhatsApp Receipt Button",
+      "kind": "button",
+      "refersTo": "button-teal",
+      "description": "Ceramic Teal action button triggering the WhatsApp checkout preview.",
+      "html": "<button class=\"ds-btn-teal\" type=\"button\">Pratinjau Nota WA</button>",
+      "css": ".ds-btn-teal { background: #0f766e; color: #ffffff; padding: 10px 16px; border-radius: 8px; border: none; font-family: 'Golos Text', sans-serif; font-weight: 600; font-size: 12px; cursor: pointer; transition: background-color 0.15s ease; } .ds-btn-teal:hover { background: #0d625b; }"
+    },
+    {
+      "name": "Subdomain Claim Bar",
+      "kind": "input",
+      "description": "Framed subdomain preview bar pairing a live store slug input with its primary claim action.",
+      "html": "<div class=\"ds-claim-bar\"><input class=\"ds-claim-input\" value=\"kopisenja\" aria-label=\"Subdomain\" /><span class=\"ds-claim-suffix\">.saas-toko-online.test</span><button class=\"ds-claim-go\" type=\"button\">Klaim Toko</button></div>",
+      "css": ".ds-claim-bar { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1.5px solid #181411; border-radius: 12px; background: #ffffff; font-family: 'Golos Text', sans-serif; } .ds-claim-input { border: none; outline: none; font-weight: 600; font-size: 14px; color: #181411; min-width: 110px; flex: 1; } .ds-claim-suffix { font-size: 12px; color: #7c7166; } .ds-claim-go { background: #9a3412; color: #fbf8f3; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 13px; cursor: pointer; }"
+    },
+    {
+      "name": "Light/Dark Theme Switch",
+      "kind": "nav",
+      "description": "Pill toggle switching between Light and Dark appearance modes.",
+      "html": "<div class=\"ds-theme-pill\"><button class=\"ds-theme-opt is-active\" type=\"button\">Light</button><button class=\"ds-theme-opt\" type=\"button\">Dark</button></div>",
+      "css": ".ds-theme-pill { display: inline-flex; padding: 2px; border-radius: 9999px; border: 1px solid #d8cfc0; background: #f3ece0; font-family: 'Golos Text', sans-serif; } .ds-theme-opt { border: none; background: transparent; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 500; color: #6b5f53; cursor: pointer; } .ds-theme-opt.is-active { background: #ffffff; color: #181411; }"
+    },
+    {
+      "name": "Order Ticket Card",
+      "kind": "custom",
+      "refersTo": "order-ticket",
+      "description": "Signature interactive storefront counter ticket with colored fascia header and dashed item rows.",
+      "html": "<div class=\"ds-ticket\"><div class=\"ds-ticket-head\"><strong>Kopi Senja Roastery</strong><span>Buka</span></div><div class=\"ds-ticket-row\"><span>Biji Kopi Robusta 200g</span><strong>Rp32.000</strong></div><div class=\"ds-ticket-foot\"><span>Komisi Rp0</span><strong>Total Rp32.000</strong></div></div>",
+      "css": ".ds-ticket { border: 1px solid #d8cfc0; border-radius: 16px; overflow: hidden; background: #ffffff; box-shadow: 0 24px 48px -20px rgba(24,20,17,0.16); font-family: 'Golos Text', sans-serif; } .ds-ticket-head { background: #0f766e; color: #ffffff; padding: 14px 18px; display: flex; justify-content: space-between; font-size: 14px; } .ds-ticket-row { display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px dashed #e5ddd0; font-size: 13px; color: #181411; } .ds-ticket-foot { display: flex; justify-content: space-between; padding: 12px 18px; background: #faf6ee; font-size: 13px; color: #181411; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Papan Menu Kedai",
+    "overview": "Tokoku treats an independent merchant's online storefront like a tactile Indonesian neighborhood shop counter and order ticket board rather than a generic software template. Warm alabaster surfaces carry crisp typographic hierarchy in light mode, while roasted espresso grounds maintain the exact same legibility and warmth in dark mode. Every element on the marketing surface behaves like real counter material: ruled comparison ledgers, perforated dashed ticket dividers, and high-contrast ink buttons that invert cleanly on selection.\n\nThe system rejects generic blue-to-emerald SaaS gradients, zero-offset colored blur halos, decorative eyebrow pills above headings, and repetitive icon-in-box card grids. Authority comes from generous structural spacing, real interactive storefront simulation, and transparent pricing laid out with tabular clarity.",
+    "keyCharacteristics": [
+      "Warm alabaster light ground (#fbf8f3) paired with roasted espresso dark ground (#120f0d)",
+      "Dual merchant accents: Terracotta Copper (#9a3412) for primary claims and Ceramic Teal (#0f766e) for active store & WhatsApp checkout flows",
+      "Expressive Bricolage Grotesque display headings paired with high-legibility Golos Text body copy",
+      "Dashed ticket perforations and 1px hairline sand dividers creating clear counter-board structure"
+    ],
+    "rules": [
+      {
+        "name": "The Counter Contrast Rule",
+        "body": "Active mode tabs and industry preset pills invert strictly between ink (#181411) and alabaster (#fbf8f3) across a 1px border so state changes read immediately without decorative glows.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Halo Rule",
+        "body": "Never apply blurred colored halos behind cards or gradient fills inside headline text; use solid ink contrast and surface elevation instead.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use tabular-nums on all Rupiah prices, order codes, item counts, and store counts.",
+      "Do maintain full dark: surface and text pairs (#120f0d / #1a1613 / #211c18 and #f5efe6 / #b5aaa0) across every new section added to the landing page.",
+      "Do keep navigation, copy, and interactive demos grounded in Indonesian UMKM workflows (COD, bank transfer, WhatsApp confirmation)."
+    ],
+    "donts": [
+      "Don't add pill eyebrows/kickers above section headings or decorative 01 / 02 / 03 numbers.",
+      "Don't use gradient text fills, glowing colored drop shadows, or one-sided accent border bars.",
+      "Don't replace ruled comparison or specification lists with repetitive 3x2 icon-in-box card grids."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "f275a43a6a3882511ca0183e81b82b8f1eec2685504a15e6d71fbf37fe8ac197"
+  }
+}
