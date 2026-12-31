@@ -15,6 +15,7 @@ class HomeController extends Controller
     {
         $search = $request->input('search');
         $categorySlug = $request->input('category');
+        $promoOnly = $request->boolean('promo');
 
         $products = Product::query()
             ->active()
@@ -26,18 +27,31 @@ class HomeController extends Controller
                 'category',
                 fn ($inner) => $inner->where('slug', $slug)
             ))
+            ->when($promoOnly, fn ($query) => $query->whereNotNull('compare_at_price')
+                ->whereColumn('compare_at_price', '>', 'price'))
             ->latest()
             ->get()
             ->map(fn (Product $product): array => $this->present($product))
             ->all();
 
+        $categories = Category::query()
+            ->withCount(['products' => fn ($query) => $query->active()])
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (Category $category): array => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'products_count' => $category->products_count ?? 0,
+            ])
+            ->all();
+
         return Inertia::render('storefront/home', [
             'products' => $products,
-            'categories' => Category::query()
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->get(['id', 'name', 'slug']),
+            'categories' => $categories,
             'activeCategory' => $categorySlug,
+            'activePromo' => $promoOnly,
             'search' => $search ?? '',
         ]);
     }

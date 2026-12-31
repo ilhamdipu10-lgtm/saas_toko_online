@@ -116,7 +116,17 @@ test('tenant storefront is served on its subdomain', function () {
             ->assertInertia(fn ($page) => $page
                 ->component('storefront/home')
                 ->has('products')
+                ->has('categories.0.products_count')
+                ->where('activePromo', false)
                 ->where('tenantStore.name', 'Toko Uji Etalase-uji')
+            );
+
+        $this->get('http://'.$host.'/?promo=1')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('storefront/home')
+                ->where('activePromo', true)
+                ->has('products')
             );
     });
 });

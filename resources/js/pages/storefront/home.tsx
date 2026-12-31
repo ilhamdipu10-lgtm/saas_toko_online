@@ -1,16 +1,41 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
-    Banknote,
-    Check,
-    MapPin,
-    MessageCircle,
+    BadgePercent,
+    BarChart3,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    ChevronUp,
+    Flame,
+    Gift,
+    Layers,
+    Package,
     PackageSearch,
-    ShoppingCart,
+    Play,
+    Rss,
+    ShieldCheck,
+    Sparkles,
+    Tag,
+    Truck,
+    Wallet,
+    Zap,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { ProductCard } from '@/components/storefront/product-card';
 import { ProductImage } from '@/components/storefront/product-image';
 import { StorefrontLayout } from '@/components/storefront/storefront-layout';
-import { discountPercent, formatRupiah, whatsappLink } from '@/lib/format';
+import {
+    type QuickMenuTile,
+    STOREFRONT_HERO_SLIDES,
+    STOREFRONT_INFO_ARTICLES,
+    STOREFRONT_MINI_PROMOS,
+    STOREFRONT_QUICK_TILES,
+    STOREFRONT_TRENDING_SEARCHES,
+    STOREFRONT_VALUE_PILLARS,
+    STOREFRONT_WIDE_SIDE_PROMO,
+    type ValuePillar,
+} from '@/data/storefront-dummy';
+import { whatsappLink } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type {
     StoreCategory,
@@ -18,340 +43,681 @@ import type {
     TenantStoreInfo,
 } from '@/types/store';
 
-function SpotlightProductCard({
-    product,
-    accent,
-}: {
-    product: StoreProduct;
-    accent: string;
-}) {
-    const form = useForm({ product_id: product.id, quantity: 1 });
-    const discount = discountPercent(product.price, product.compare_at_price);
-    const outOfStock = product.stock <= 0;
-
-    return (
-        <article className="grid w-full overflow-hidden rounded-2xl border border-[#D8CFC0] bg-white shadow-[0_24px_48px_-20px_rgba(24,20,17,0.16)] sm:grid-cols-[1.02fr_0.98fr] dark:border-[#362E27] dark:bg-[#211C18] dark:shadow-[0_24px_48px_-20px_rgba(0,0,0,0.6)]">
-            <Link
-                href={`/product/${product.slug}`}
-                className="relative block bg-[#EFE7D8] dark:bg-[#191512]"
-            >
-                <ProductImage
-                    src={product.image_url}
-                    alt={product.name}
-                    className="aspect-[4/3] h-full w-full object-cover sm:aspect-auto sm:min-h-[270px]"
-                />
-                {discount && (
-                    <span className="absolute top-3 right-3 rounded-full bg-[#9A3412] px-2.5 py-0.5 text-xs font-bold text-white tabular-nums shadow-xs">
-                        -{discount}%
-                    </span>
-                )}
-                {outOfStock && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-[#FBF8F3]/80 text-sm font-semibold text-[#4E453D] dark:bg-[#120F0D]/80 dark:text-[#D8CFC0]">
-                        Stok Habis
-                    </span>
-                )}
-            </Link>
-
-            <div className="flex flex-col justify-between gap-4 p-5 sm:p-6">
-                <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span
-                            className="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
-                            style={{ backgroundColor: accent }}
-                        >
-                            {product.badge ?? 'Produk Pilihan'}
-                        </span>
-                        {product.category && (
-                            <span className="text-xs font-medium text-[#6B5F53] dark:text-[#A3988D]">
-                                {product.category.name}
-                            </span>
-                        )}
-                    </div>
-
-                    <Link
-                        href={`/product/${product.slug}`}
-                        className="mt-3 block font-display text-xl leading-snug font-bold text-[#181411] hover:underline sm:text-2xl dark:text-[#FBF8F3]"
-                    >
-                        {product.name}
-                    </Link>
-
-                    {product.description && (
-                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#5C5248] dark:text-[#B5AAA0]">
-                            {product.description}
-                        </p>
-                    )}
-                </div>
-
-                <div className="border-t border-dashed border-[#E5DDD0] pt-4 dark:border-[#362E27]">
-                    {product.compare_at_price &&
-                        product.compare_at_price > product.price && (
-                            <span className="block text-xs text-[#8B7F73] tabular-nums line-through">
-                                {formatRupiah(product.compare_at_price)}
-                            </span>
-                        )}
-                    <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-display text-2xl font-extrabold text-[#181411] tabular-nums dark:text-[#FBF8F3]">
-                            {formatRupiah(product.price)}
-                        </span>
-                        <span className="text-xs font-medium text-[#6B5F53] tabular-nums dark:text-[#A3988D]">
-                            {outOfStock
-                                ? 'Stok habis'
-                                : product.stock < 5
-                                  ? `Sisa ${product.stock}`
-                                  : `Stok ${product.stock}`}
-                        </span>
-                    </div>
-
-                    <button
-                        type="button"
-                        disabled={outOfStock || form.processing}
-                        onClick={() =>
-                            form.post('/cart/add', { preserveScroll: true })
-                        }
-                        className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
-                        style={{ backgroundColor: accent }}
-                    >
-                        {form.recentlySuccessful ? (
-                            <>
-                                <Check className="size-4" />
-                                Masuk Keranjang
-                            </>
-                        ) : (
-                            <>
-                                <ShoppingCart className="size-4" />
-                                {form.processing
-                                    ? 'Menambahkan…'
-                                    : 'Tambah ke Keranjang'}
-                            </>
-                        )}
-                    </button>
-                </div>
-            </div>
-        </article>
-    );
+function QuickTileIcon({ icon }: { icon: QuickMenuTile['icon'] }) {
+    switch (icon) {
+        case 'zap':
+            return <Zap className="size-5" />;
+        case 'tag':
+            return <Tag className="size-5" />;
+        case 'flame':
+            return <Flame className="size-5" />;
+        case 'sparkles':
+            return <Sparkles className="size-5" />;
+        case 'truck':
+            return <Truck className="size-5" />;
+        case 'shield':
+            return <ShieldCheck className="size-5" />;
+        case 'gift':
+            return <Gift className="size-5" />;
+        default:
+            return <Package className="size-5" />;
+    }
 }
 
-export default function Home() {
+function PillarIcon({ icon }: { icon: ValuePillar['icon'] }) {
+    switch (icon) {
+        case 'layers':
+            return <Layers className="size-6 text-[#FF8633]" />;
+        case 'truck':
+            return <Truck className="size-6 text-[#EF4444]" />;
+        case 'shield-check':
+            return <ShieldCheck className="size-6 text-[#0077FF]" />;
+        case 'wallet':
+            return <Wallet className="size-6 text-[#F59E0B]" />;
+        default:
+            return <BadgePercent className="size-6 text-[#0077FF]" />;
+    }
+}
+
+function useCountdown(initialSeconds: number) {
+    const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+
+    useEffect(() => {
+        const timer = window.setInterval(() => {
+            setSecondsLeft((prev) => (prev > 0 ? prev - 1 : initialSeconds));
+        }, 1000);
+        return () => window.clearInterval(timer);
+    }, [initialSeconds]);
+
+    const hours = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
+    const minutes = String(Math.floor((secondsLeft % 3600) / 60)).padStart(
+        2,
+        '0',
+    );
+    const seconds = String(secondsLeft % 60).padStart(2, '0');
+
+    return { hours, minutes, seconds };
+}
+
+export default function StorefrontHome({
+    products,
+    categories,
+    activeCategory,
+    activePromo = false,
+    search,
+}: {
+    products: StoreProduct[];
+    categories: StoreCategory[];
+    activeCategory: string | null;
+    activePromo?: boolean;
+    search: string;
+}) {
     const page = usePage();
     const tenantStore = page.props.tenantStore as TenantStoreInfo | null;
-    const products = (page.props.products as StoreProduct[] | undefined) ?? [];
-    const categories =
-        (page.props.categories as StoreCategory[] | undefined) ?? [];
-    const activeCategory = page.props.activeCategory as string | null;
-    const search = (page.props.search as string | undefined) ?? '';
+    const accent = tenantStore?.primary_color ?? '#0077FF';
+    const storeName = tenantStore?.name ?? 'Toko Online';
 
-    const accent = tenantStore?.primary_color ?? '#0F766E';
+    const [activeSlide, setActiveSlide] = useState(0);
+    const [seoExpanded, setSeoExpanded] = useState(false);
+    const { hours, minutes, seconds } = useCountdown(5 * 3600 + 1 * 60 + 52);
+
+    useEffect(() => {
+        const interval = window.setInterval(() => {
+            setActiveSlide(
+                (prev) => (prev + 1) % STOREFRONT_HERO_SLIDES.length,
+            );
+        }, 6500);
+        return () => window.clearInterval(interval);
+    }, []);
+
+    const slide = STOREFRONT_HERO_SLIDES[activeSlide];
     const waLink = whatsappLink(
         tenantStore?.whatsapp,
-        `Halo ${tenantStore?.name ?? 'toko'}, saya ingin bertanya tentang produk Anda.`,
+        `Halo ${storeName}, saya ingin bertanya mengenai promo dan stok produk.`,
     );
 
-    const categoryHref = (slug: string | null) => {
+    const flashSaleProducts = (() => {
+        const discounted = products.filter(
+            (p) => p.compare_at_price && p.compare_at_price > p.price,
+        );
+        return (discounted.length > 0 ? discounted : products).slice(0, 6);
+    })();
+
+    const viralProducts = (() => {
+        const flashIds = new Set(flashSaleProducts.map((p) => p.id));
+        const fresh = products.filter((p) => !flashIds.has(p.id));
+        const combined = [...fresh, ...products];
+        const unique: StoreProduct[] = [];
+        const seen = new Set<number>();
+        for (const item of combined) {
+            if (!seen.has(item.id)) {
+                seen.add(item.id);
+                unique.push(item);
+            }
+            if (unique.length >= 6) {
+                break;
+            }
+        }
+        return unique;
+    })();
+
+    const categoryThumbnail = (slug: string, idx: number) => {
+        const matchedProduct = products.find((p) => p.category?.slug === slug);
+        if (matchedProduct?.image_url) {
+            return matchedProduct.image_url;
+        }
+        return (
+            STOREFRONT_TRENDING_SEARCHES[
+                idx % STOREFRONT_TRENDING_SEARCHES.length
+            ]?.imageUrl ?? null
+        );
+    };
+
+    const categoryHref = (slug: string | null, promo = false) => {
         const params = new URLSearchParams();
         if (slug) {
             params.set('category', slug);
         }
-        if (search.trim()) {
-            params.set('search', search.trim());
+        if (promo) {
+            params.set('promo', '1');
+        }
+        if (search) {
+            params.set('search', search);
         }
         const query = params.toString();
-
         return query ? `/?${query}` : '/';
     };
 
-    const spotlightProduct =
-        products.find(
-            (item) =>
-                item.stock > 0 &&
-                (Boolean(item.badge) ||
-                    Boolean(
-                        item.compare_at_price &&
-                        item.compare_at_price > item.price,
-                    )),
-        ) ??
-        products.find((item) => item.stock > 0) ??
-        products[0] ??
-        null;
+    const currentCategoryName =
+        categories.find((cat) => cat.slug === activeCategory)?.name ?? null;
 
-    const activeCategoryObj = categories.find(
-        (cat) => cat.slug === activeCategory,
-    );
+    const gridHeading = search
+        ? `Hasil Pencarian “${search}”`
+        : activePromo
+          ? 'Produk Promo & Harga Coret'
+          : currentCategoryName
+            ? `Kategori ${currentCategoryName}`
+            : 'Rekomendasi Untukmu';
 
     return (
         <StorefrontLayout>
-            <Head
-                title={
-                    tenantStore
-                        ? `${tenantStore.name} — ${tenantStore.tagline ?? 'Toko Online'}`
-                        : 'Toko Online'
-                }
-            />
+            <Head title={storeName} />
 
-            {/* Opening Split Counter Fascia + Lookbook Spotlight */}
-            <section className="border-b border-[#E5DDD0] dark:border-[#2E2722]">
-                <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[1.05fr_0.95fr]">
-                    {/* Left Store Identity Pane */}
-                    <div className="flex flex-col justify-between px-4 py-10 sm:px-6 lg:border-r lg:border-[#E5DDD0] lg:px-10 lg:py-12 dark:lg:border-[#2E2722]">
-                        <div>
-                            <h1 className="font-display text-4xl leading-[1.04] font-extrabold tracking-[-0.03em] text-balance text-[#181411] sm:text-5xl dark:text-[#FBF8F3]">
-                                {tenantStore?.name ?? 'Selamat datang'}
-                            </h1>
-                            {tenantStore?.tagline && (
-                                <p
-                                    className="mt-3.5 text-lg font-semibold sm:text-xl"
-                                    style={{ color: accent }}
-                                >
-                                    {tenantStore.tagline}
-                                </p>
+            {/* Band 1: Hero Promo Mosaic (Page 1: Left 8-col Carousel + Right 2-top / 1-bottom Promo Mosaic) */}
+            <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-5 lg:px-8">
+                <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+                    {/* Left Main Carousel */}
+                    <div className="relative overflow-hidden rounded-2xl bg-[#0F172A] text-white shadow-sm lg:col-span-8">
+                        <div
+                            className={cn(
+                                'grid min-h-[260px] bg-gradient-to-br sm:min-h-[310px] sm:grid-cols-[1.15fr_0.85fr]',
+                                slide.surfaceBg,
                             )}
-                            {tenantStore?.description && (
-                                <p className="mt-3.5 max-w-[54ch] text-base leading-relaxed text-[#4E453D] dark:text-[#C9BEB4]">
-                                    {tenantStore.description}
-                                </p>
-                            )}
+                        >
+                            <div className="flex flex-col justify-between p-5 sm:py-7 sm:pr-6 sm:pl-12">
+                                <div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="rounded-full bg-[#FFC713] px-3 py-1 text-xs font-extrabold text-[#111827]">
+                                            {slide.badge}
+                                        </span>
+                                        {slide.priceTag && (
+                                            <span className="rounded-full bg-[#EF4444] px-3 py-1 text-xs font-bold text-white">
+                                                {slide.priceTag}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <h1 className="mt-3.5 font-display text-2xl leading-tight font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
+                                        {storeName}
+                                    </h1>
+                                    <p className="mt-1 font-display text-base font-bold text-[#FFC713] sm:text-lg">
+                                        {slide.title}
+                                    </p>
+                                    <p className="mt-1.5 max-w-[46ch] text-xs leading-relaxed text-white/85 sm:text-sm">
+                                        {tenantStore?.tagline &&
+                                        activeSlide === 0
+                                            ? tenantStore.tagline
+                                            : slide.subtitle}
+                                    </p>
+                                </div>
+
+                                <div className="mt-5 flex flex-wrap items-center gap-4">
+                                    <Link
+                                        href={slide.href}
+                                        className="inline-flex items-center gap-2 rounded-xl border border-white/60 bg-white px-4 py-2 text-xs font-extrabold tracking-wide text-[#111827] shadow-xs transition-transform hover:scale-[1.02] sm:text-sm"
+                                    >
+                                        {slide.ctaLabel}
+                                    </Link>
+                                    <div className="flex items-center gap-1.5">
+                                        {STOREFRONT_HERO_SLIDES.map(
+                                            (s, idx) => (
+                                                <button
+                                                    key={s.id}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setActiveSlide(idx)
+                                                    }
+                                                    aria-label={`Slide ${idx + 1}: ${s.title}`}
+                                                    className={cn(
+                                                        'h-2 rounded-full transition-all',
+                                                        activeSlide === idx
+                                                            ? 'w-6 bg-[#FFC713]'
+                                                            : 'w-2 bg-white/45 hover:bg-white/75',
+                                                    )}
+                                                />
+                                            ),
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="relative hidden overflow-hidden sm:block">
+                                <img
+                                    src={slide.imageUrl}
+                                    alt={slide.title}
+                                    className="h-full w-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-black/30" />
+                            </div>
                         </div>
 
-                        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-dashed border-[#D8CFC0] pt-5 text-xs text-[#5C5248] sm:text-sm dark:border-[#362E27] dark:text-[#B5AAA0]">
-                            {tenantStore?.address && (
-                                <span className="inline-flex items-center gap-1.5">
-                                    <MapPin className="size-4 shrink-0" />
-                                    {tenantStore.address}
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setActiveSlide(
+                                    (prev) =>
+                                        (prev -
+                                            1 +
+                                            STOREFRONT_HERO_SLIDES.length) %
+                                        STOREFRONT_HERO_SLIDES.length,
+                                )
+                            }
+                            aria-label="Banner sebelumnya"
+                            className="absolute top-1/2 left-2.5 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-xs hover:bg-black/60 sm:inline-flex"
+                        >
+                            <ChevronLeft className="size-4" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setActiveSlide(
+                                    (prev) =>
+                                        (prev + 1) %
+                                        STOREFRONT_HERO_SLIDES.length,
+                                )
+                            }
+                            aria-label="Banner berikutnya"
+                            className="absolute top-1/2 right-2.5 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-xs hover:bg-black/60 sm:inline-flex"
+                        >
+                            <ChevronRight className="size-4" />
+                        </button>
+                    </div>
+
+                    {/* Right 2-Top + 1-Bottom Mosaic (Exact JakartaNotebook Page 1 Geometry) */}
+                    <div className="grid grid-cols-2 gap-3 lg:col-span-4">
+                        {STOREFRONT_MINI_PROMOS.map((mini, idx) => (
+                            <Link
+                                key={mini.id}
+                                href={mini.href}
+                                className={cn(
+                                    'group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#EAECF0] p-3.5 transition-all hover:shadow-md dark:border-[#242D3C]',
+                                    mini.surfaceBg,
+                                )}
+                            >
+                                <div>
+                                    <p
+                                        className={cn(
+                                            'line-clamp-2 text-xs leading-tight font-bold',
+                                            idx === 1
+                                                ? 'text-white'
+                                                : 'text-[#111827] dark:text-white',
+                                        )}
+                                    >
+                                        {mini.title}
+                                    </p>
+                                    <p className="mt-1.5 text-xs font-extrabold text-[#EF4444]">
+                                        {mini.discountLabel}{' '}
+                                        <span className="font-display text-lg">
+                                            {mini.discountValue}
+                                        </span>
+                                    </p>
+                                </div>
+                                <img
+                                    src={mini.imageUrl}
+                                    alt={mini.title}
+                                    className="mt-2 h-16 w-full rounded-xl object-cover transition-transform group-hover:scale-105"
+                                />
+                            </Link>
+                        ))}
+
+                        <Link
+                            href={STOREFRONT_WIDE_SIDE_PROMO.href}
+                            className="group col-span-2 flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#1E293B] bg-gradient-to-r from-[#111827] to-[#1E293B] p-4 text-white transition-all hover:shadow-md"
+                        >
+                            <div className="min-w-0">
+                                <p className="text-xs font-medium text-[#CBD5E1]">
+                                    {STOREFRONT_WIDE_SIDE_PROMO.eyebrow}
+                                </p>
+                                <p className="mt-0.5 font-display text-base font-extrabold text-white">
+                                    {STOREFRONT_WIDE_SIDE_PROMO.title}
+                                </p>
+                                <span className="mt-2 inline-block rounded-lg bg-[#EF4444] px-2.5 py-0.5 text-xs font-extrabold text-white">
+                                    {STOREFRONT_WIDE_SIDE_PROMO.highlight}
                                 </span>
-                            )}
-                            {waLink && tenantStore?.whatsapp && (
-                                <a
-                                    href={waLink}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1.5 font-semibold text-[#181411] hover:underline dark:text-[#FBF8F3]"
-                                >
-                                    <MessageCircle className="size-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
-                                    WhatsApp {tenantStore.whatsapp}
-                                </a>
-                            )}
-                            <span className="inline-flex items-center gap-1.5">
-                                <Banknote className="size-4 shrink-0" />
-                                COD &amp; Transfer Bank
+                            </div>
+                            <img
+                                src={STOREFRONT_WIDE_SIDE_PROMO.imageUrl}
+                                alt={STOREFRONT_WIDE_SIDE_PROMO.title}
+                                className="h-20 w-24 shrink-0 rounded-xl object-cover transition-transform group-hover:scale-105"
+                            />
+                        </Link>
+                    </div>
+                </div>
+
+                {/* Announcement Bar (PENGUMUMAN) */}
+                <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#DCE7F5] bg-[#F0F5FB] px-4 py-2.5 text-center text-xs text-[#334155] dark:border-[#1E3A5F] dark:bg-[#101D2E] dark:text-[#E2E8F0]">
+                    <span className="font-extrabold tracking-wide text-[#0F172A] uppercase dark:text-white">
+                        PENGUMUMAN
+                    </span>
+                    <span>
+                        Untuk bantuan tanya stok atau pengiriman WhatsApp
+                        Customer Support:
+                    </span>
+                    {waLink && (
+                        <a
+                            href={waLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-bold text-[#0077FF] underline"
+                        >
+                            Klik di Sini
+                        </a>
+                    )}
+                </div>
+            </section>
+
+            {/* Band 2: #SudahPastiMurahnya Quick Action Tiles (White Card Row) */}
+            <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+                <h2 className="font-display text-lg font-extrabold text-[#111827] sm:text-xl dark:text-white">
+                    #SudahPastiMurahnya
+                </h2>
+                <div className="mt-3 grid grid-cols-4 gap-2.5 sm:grid-cols-8 sm:gap-3">
+                    {STOREFRONT_QUICK_TILES.map((tile) => (
+                        <Link
+                            key={tile.id}
+                            href={tile.href}
+                            className="group flex flex-col items-center text-center"
+                        >
+                            <span
+                                className={cn(
+                                    'flex size-16 items-center justify-center rounded-2xl border border-[#EAECEF] shadow-[0_2px_8px_0_rgba(15,23,42,0.04)] transition-transform group-hover:-translate-y-0.5 sm:size-[74px] dark:border-[#242D3C]',
+                                    tile.accentBg,
+                                )}
+                            >
+                                <QuickTileIcon icon={tile.icon} />
+                            </span>
+                            <span className="mt-2 text-xs leading-tight font-medium text-[#334155] group-hover:text-[#0077FF] dark:text-[#CBD5E1]">
+                                {tile.label}
+                            </span>
+                        </Link>
+                    ))}
+                </div>
+            </section>
+
+            {/* Band 3: Flash Sale on Clean White Canvas + Red Countdown Clock (Page 1 Exact Style) */}
+            {flashSaleProducts.length > 0 && (
+                <section
+                    id="flash-sale"
+                    className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 lg:px-8"
+                >
+                    <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                            <span className="flex size-8 items-center justify-center rounded-lg bg-[#FFF1F2] text-[#EF4444] dark:bg-[#2E1318]">
+                                <Zap className="size-4.5 fill-[#EF4444]" />
+                            </span>
+                            <div>
+                                <h2 className="font-display text-lg leading-tight font-extrabold text-[#111827] sm:text-xl dark:text-white">
+                                    Flash Sale
+                                </h2>
+                                <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                                    Promo Terbatas Hari Ini
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                            <span>Berakhir dalam</span>
+                            <span className="rounded-md bg-[#EF4444] px-2 py-1 font-display font-bold text-white tabular-nums">
+                                {hours}
+                            </span>
+                            <span className="font-bold text-[#EF4444]">:</span>
+                            <span className="rounded-md bg-[#EF4444] px-2 py-1 font-display font-bold text-white tabular-nums">
+                                {minutes}
+                            </span>
+                            <span className="font-bold text-[#EF4444]">:</span>
+                            <span className="rounded-md bg-[#EF4444] px-2 py-1 font-display font-bold text-white tabular-nums">
+                                {seconds}
                             </span>
                         </div>
                     </div>
 
-                    {/* Right Spotlight Tray */}
-                    <div className="flex items-center justify-center bg-[#F4EDE2] px-4 py-8 sm:px-6 lg:px-10 lg:py-10 dark:bg-[#1A1613]">
-                        {spotlightProduct ? (
-                            <SpotlightProductCard
-                                product={spotlightProduct}
-                                accent={accent}
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                        {flashSaleProducts.map((product) => (
+                            <ProductCard
+                                key={product.id}
+                                product={product}
+                                accentColor="#EF4444"
+                                compact
                             />
-                        ) : (
-                            <div className="w-full rounded-2xl border border-dashed border-[#C7BCAE] bg-[#FBF8F3] px-6 py-12 text-center dark:border-[#362E27] dark:bg-[#120F0D]">
-                                <PackageSearch className="mx-auto size-8 text-[#7C7166]" />
-                                <p className="mt-3 font-display text-lg font-bold text-[#181411] dark:text-[#FBF8F3]">
-                                    Katalog belum tersedia untuk filter ini
-                                </p>
-                                <p className="mt-1 text-sm text-[#5C5248] dark:text-[#B5AAA0]">
-                                    Coba pilih kategori lain atau reset
-                                    pencarianmu.
-                                </p>
-                            </div>
-                        )}
+                        ))}
                     </div>
-                </div>
-            </section>
+                </section>
+            )}
 
-            {/* Category Filter Rail */}
+            {/* Band 4: Kategori Populer (White Photo Tiles matching Page 1) */}
             {categories.length > 0 && (
-                <div className="border-b border-[#E5DDD0] bg-[#FBF8F3] dark:border-[#2E2722] dark:bg-[#120F0D]">
-                    <nav
-                        className="mx-auto flex w-full max-w-7xl flex-wrap gap-2 px-4 py-4 sm:px-6 lg:px-10"
-                        aria-label="Kategori produk"
-                    >
+                <section
+                    id="kategori-populer"
+                    className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 lg:px-8"
+                >
+                    <div className="mb-3.5 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                            <BarChart3 className="size-5 text-[#0077FF]" />
+                            <h2 className="font-display text-lg font-extrabold text-[#111827] sm:text-xl dark:text-white">
+                                Kategori Populer
+                            </h2>
+                        </div>
                         <Link
-                            href={categoryHref(null)}
-                            className={cn(
-                                'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2 sm:text-sm',
-                                !activeCategory
-                                    ? 'border-[#181411] bg-[#181411] text-[#FBF8F3] dark:border-[#FBF8F3] dark:bg-[#FBF8F3] dark:text-[#181411]'
-                                    : 'border-[#D8CFC0] bg-white text-[#4E453D] hover:border-[#181411] dark:border-[#362E27] dark:bg-[#211C18] dark:text-[#C9BEB4] dark:hover:border-[#FBF8F3]',
-                            )}
+                            href="/"
+                            className="text-xs font-bold text-[#0077FF] hover:underline"
                         >
-                            Semua Produk
+                            Lihat Semua
                         </Link>
-                        {categories.map((category) => {
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                        {categories.map((category, idx) => {
                             const active = activeCategory === category.slug;
                             return (
                                 <Link
                                     key={category.id}
                                     href={categoryHref(category.slug)}
                                     className={cn(
-                                        'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors sm:px-4 sm:py-2 sm:text-sm',
+                                        'group overflow-hidden rounded-2xl border bg-white p-2.5 text-center transition-all hover:shadow-md dark:bg-[#181F29]',
                                         active
-                                            ? 'border-[#181411] bg-[#181411] text-[#FBF8F3] dark:border-[#FBF8F3] dark:bg-[#FBF8F3] dark:text-[#181411]'
-                                            : 'border-[#D8CFC0] bg-white text-[#4E453D] hover:border-[#181411] dark:border-[#362E27] dark:bg-[#211C18] dark:text-[#C9BEB4] dark:hover:border-[#FBF8F3]',
+                                            ? 'border-[#0077FF] ring-2 ring-[#0077FF]/20'
+                                            : 'border-[#EAECF0] hover:border-[#0077FF]/50 dark:border-[#242D3C]',
                                     )}
                                 >
-                                    {category.name}
+                                    <ProductImage
+                                        src={categoryThumbnail(
+                                            category.slug,
+                                            idx,
+                                        )}
+                                        alt={category.name}
+                                        className="aspect-[4/3] w-full rounded-xl bg-[#F8FAFC] object-cover transition-transform duration-300 group-hover:scale-[1.03] dark:bg-[#11161F]"
+                                    />
+                                    <p className="mt-2.5 truncate text-xs font-bold text-[#111827] dark:text-white">
+                                        {category.name}
+                                    </p>
+                                    <p className="text-xs text-[#64748B] tabular-nums dark:text-[#94A3B8]">
+                                        {category.products_count ?? 0} Produk
+                                    </p>
                                 </Link>
                             );
                         })}
-                    </nav>
-                </div>
+                    </div>
+                </section>
             )}
 
-            {/* Main Product Catalog Board */}
-            <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
-                <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b border-dashed border-[#D8CFC0] pb-4 dark:border-[#362E27]">
-                    <div>
-                        <h2 className="font-display text-2xl font-bold tracking-tight text-[#181411] dark:text-[#FBF8F3]">
-                            {activeCategoryObj
-                                ? activeCategoryObj.name
-                                : 'Katalog Produk'}
-                        </h2>
-                        {search.trim() && (
-                            <p className="mt-1 text-sm text-[#5C5248] dark:text-[#B5AAA0]">
-                                Hasil pencarian untuk “
-                                <span className="font-semibold text-[#181411] dark:text-[#FBF8F3]">
-                                    {search}
-                                </span>
-                                ” —{' '}
-                                <Link
-                                    href={categoryHref(activeCategory)}
-                                    className="font-semibold underline underline-offset-4"
-                                    style={{ color: accent }}
-                                >
-                                    hapus pencarian
-                                </Link>
-                            </p>
-                        )}
+            {/* Band 5: Produk Viral (6 Tall 9:14 Showcase Reel Cards matching Page 1!) */}
+            {viralProducts.length > 0 && (
+                <section
+                    id="produk-viral"
+                    className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 lg:px-8"
+                >
+                    <div className="mb-3.5 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                            <span className="flex size-6 items-center justify-center rounded-md bg-[#0077FF] text-white">
+                                <Play className="size-3.5 fill-white" />
+                            </span>
+                            <h2 className="font-display text-lg font-extrabold text-[#111827] sm:text-xl dark:text-white">
+                                Produk Viral Pilihan
+                            </h2>
+                        </div>
+                        <Link
+                            href="/#katalog-rekomendasi"
+                            className="rounded-lg border border-[#E2E8F0] px-3 py-1 text-xs font-semibold text-[#0077FF] hover:border-[#0077FF] dark:border-[#242D3C]"
+                        >
+                            Lihat Semua
+                        </Link>
                     </div>
 
-                    <span className="text-sm font-medium text-[#6B5F53] tabular-nums dark:text-[#A3988D]">
-                        {products.length} produk tersedia
-                    </span>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                        {viralProducts.map((product, idx) => (
+                            <Link
+                                key={product.id}
+                                href={`/product/${product.slug}`}
+                                className="group block"
+                            >
+                                <div className="relative aspect-[9/13] overflow-hidden rounded-2xl bg-[#111827] shadow-xs">
+                                    <ProductImage
+                                        src={product.image_url}
+                                        alt={product.name}
+                                        className="h-full w-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-105"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                                    <span className="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-xs">
+                                        <Play className="size-3.5 fill-white" />
+                                    </span>
+                                    <div className="absolute right-3 bottom-3 left-3">
+                                        {product.badge && (
+                                            <span className="mb-1 inline-block rounded bg-[#0077FF] px-1.5 py-0.5 text-xs font-bold text-white">
+                                                {product.badge}
+                                            </span>
+                                        )}
+                                        <p className="line-clamp-2 font-display text-xs leading-snug font-extrabold text-white">
+                                            {product.name}
+                                        </p>
+                                    </div>
+                                </div>
+                                <p className="mt-2 truncate text-xs font-semibold text-[#111827] group-hover:text-[#0077FF] dark:text-[#F1F5F9]">
+                                    {product.name}
+                                </p>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* Band 6: Lagi Banyak Dicari (5x2 Horizontal Mini-Cards matching Page 2) */}
+            <section className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+                <div className="mb-3.5 flex items-center gap-2">
+                    <Sparkles className="size-5 text-[#0077FF]" />
+                    <h2 className="font-display text-lg font-extrabold text-[#111827] sm:text-xl dark:text-white">
+                        Lagi Banyak Dicari
+                    </h2>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+                    {STOREFRONT_TRENDING_SEARCHES.map((item) => (
+                        <Link
+                            key={item.id}
+                            href={
+                                item.slug
+                                    ? `/?category=${item.slug}`
+                                    : `/?search=${encodeURIComponent(item.name)}`
+                            }
+                            className="group flex items-center gap-3 rounded-2xl border border-[#EAECF0] bg-white p-2.5 shadow-[0_2px_8px_0_rgba(15,23,42,0.03)] transition-all hover:border-[#0077FF]/50 hover:shadow-xs dark:border-[#242D3C] dark:bg-[#181F29]"
+                        >
+                            <ProductImage
+                                src={item.imageUrl}
+                                alt={item.name}
+                                className="size-14 shrink-0 rounded-xl bg-[#F8FAFC] object-cover dark:bg-[#11161F]"
+                            />
+                            <div className="min-w-0">
+                                <p className="truncate text-xs font-bold text-[#111827] group-hover:text-[#0077FF] dark:text-white">
+                                    {item.name}
+                                </p>
+                                <p className="mt-0.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                                    {item.countLabel}
+                                </p>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+            </section>
+
+            {/* Band 7: Rekomendasi Untukmu (6-Column Filterable Grid matching Pages 2–3) */}
+            <section
+                id="katalog-rekomendasi"
+                className="mx-auto w-full max-w-7xl px-4 pt-9 pb-8 sm:px-6 lg:px-8"
+            >
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                        <span className="flex size-7 items-center justify-center rounded-lg bg-[#EBF4FF] text-[#0077FF] dark:bg-[#102038]">
+                            <Tag className="size-4" />
+                        </span>
+                        <h2 className="font-display text-lg font-extrabold text-[#111827] sm:text-xl dark:text-white">
+                            {gridHeading}
+                        </h2>
+                        <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs font-bold text-[#334155] tabular-nums dark:bg-[#1E2530] dark:text-[#CBD5E1]">
+                            {products.length} produk
+                        </span>
+                    </div>
+
+                    {(search || activeCategory || activePromo) && (
+                        <Link
+                            href="/"
+                            className="text-xs font-bold text-[#0077FF] hover:underline"
+                        >
+                            Reset Filter
+                        </Link>
+                    )}
+                </div>
+
+                {/* Filter Pills */}
+                <div className="mb-5 flex flex-wrap items-center gap-2">
+                    <Link
+                        href={categoryHref(null, false)}
+                        className={cn(
+                            'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                            !activeCategory && !activePromo
+                                ? 'border-[#0077FF] bg-[#0077FF] text-white'
+                                : 'border-[#DCE3EE] bg-white text-[#334155] hover:border-[#0077FF] dark:border-[#242D3C] dark:bg-[#181F29] dark:text-[#CBD5E1]',
+                        )}
+                    >
+                        Semua Produk
+                    </Link>
+                    <Link
+                        href={categoryHref(null, true)}
+                        className={cn(
+                            'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                            activePromo
+                                ? 'border-[#EF4444] bg-[#EF4444] text-white'
+                                : 'border-[#FECACA] bg-[#FEF2F2] text-[#DC2626] hover:border-[#EF4444] dark:border-[#4A1C20] dark:bg-[#2E1318] dark:text-[#FCA5A5]',
+                        )}
+                    >
+                        Promo &amp; Diskon
+                    </Link>
+                    {categories.map((category) => {
+                        const active = activeCategory === category.slug;
+                        return (
+                            <Link
+                                key={category.id}
+                                href={categoryHref(category.slug)}
+                                className={cn(
+                                    'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                                    active
+                                        ? 'border-[#0077FF] bg-[#0077FF] text-white'
+                                        : 'border-[#DCE3EE] bg-white text-[#334155] hover:border-[#0077FF] dark:border-[#242D3C] dark:bg-[#181F29] dark:text-[#CBD5E1]',
+                                )}
+                            >
+                                {category.name}
+                            </Link>
+                        );
+                    })}
                 </div>
 
                 {products.length === 0 ? (
-                    <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#C7BCAE] bg-white px-6 py-20 text-center dark:border-[#362E27] dark:bg-[#211C18]">
-                        <span className="flex size-14 items-center justify-center rounded-full bg-[#F4EDE2] text-[#6B5F53] dark:bg-[#191512] dark:text-[#A3988D]">
-                            <PackageSearch className="size-7" />
-                        </span>
-                        <h3 className="mt-4 font-display text-xl font-bold text-[#181411] dark:text-[#FBF8F3]">
-                            Tidak ada produk ditemukan
-                        </h3>
-                        <p className="mt-1.5 max-w-md text-sm text-[#5C5248] dark:text-[#B5AAA0]">
-                            Coba kata kunci lain atau lihat semua kategori.
-                            Penjual mungkin sedang memperbarui katalognya.
+                    <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-6 py-16 text-center dark:border-[#2E3848] dark:bg-[#181F29]">
+                        <PackageSearch className="mx-auto size-10 text-[#94A3B8]" />
+                        <p className="mt-3 font-display text-lg font-bold text-[#111827] dark:text-white">
+                            Belum ada produk yang cocok
+                        </p>
+                        <p className="mt-1 text-sm text-[#64748B] dark:text-[#94A3B8]">
+                            Coba kata kunci pencarian lain atau lihat semua
+                            kategori toko.
                         </p>
                         <Link
                             href="/"
-                            className="mt-6 inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                            style={{ backgroundColor: accent }}
+                            className="mt-5 inline-flex items-center rounded-xl bg-[#0077FF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#005FCC]"
                         >
-                            Lihat Semua Produk
+                            Tampilkan Semua Produk
                         </Link>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                         {products.map((product) => (
                             <ProductCard
                                 key={product.id}
@@ -361,7 +727,125 @@ export default function Home() {
                         ))}
                     </div>
                 )}
-            </div>
+            </section>
+
+            {/* Band 8: Info Menarik (Page 3 Horizontal Article Cards) */}
+            <section
+                id="info-menarik"
+                className="mx-auto w-full max-w-7xl px-4 pt-4 pb-10 sm:px-6 lg:px-8"
+            >
+                <div className="mb-3.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                        <Rss className="size-5 text-[#0077FF]" />
+                        <h2 className="font-display text-lg font-extrabold text-[#111827] sm:text-xl dark:text-white">
+                            Info Menarik {storeName}
+                        </h2>
+                    </div>
+                    <Link
+                        href="/#katalog-rekomendasi"
+                        className="rounded-lg border border-[#E2E8F0] px-3 py-1 text-xs font-semibold text-[#0077FF] hover:border-[#0077FF] dark:border-[#242D3C]"
+                    >
+                        Lihat Semua
+                    </Link>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+                    {STOREFRONT_INFO_ARTICLES.map((article) => (
+                        <Link
+                            key={article.id}
+                            href={article.href}
+                            className="group overflow-hidden rounded-2xl border border-[#EAECF0] bg-white transition-all hover:border-[#0077FF]/50 hover:shadow-xs dark:border-[#242D3C] dark:bg-[#181F29]"
+                        >
+                            <ProductImage
+                                src={article.imageUrl}
+                                alt={article.title}
+                                className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                            <div className="p-3.5">
+                                <p className="line-clamp-2 text-xs leading-snug font-bold text-[#111827] group-hover:text-[#0077FF] dark:text-white">
+                                    {article.title}
+                                </p>
+                                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+                                    {article.excerpt}
+                                </p>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+            </section>
+
+            {/* Band 9: 5 Centered Value Pillars + Store SEO Block (Page 3 Bottom) */}
+            <section
+                id="keunggulan-toko"
+                className="border-t border-[#F1F5F9] bg-white dark:border-[#1E2530] dark:bg-[#0D1117]"
+            >
+                <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+                        {STOREFRONT_VALUE_PILLARS.map((pillar) => (
+                            <div
+                                key={pillar.id}
+                                className="flex flex-col items-center text-center"
+                            >
+                                <span className="flex size-12 items-center justify-center rounded-2xl bg-[#F8FAFC] dark:bg-[#181F29]">
+                                    <PillarIcon icon={pillar.icon} />
+                                </span>
+                                <h3 className="mt-3 font-display text-sm font-bold text-[#111827] dark:text-white">
+                                    {pillar.title}
+                                </h3>
+                                <p className="mt-1 text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+                                    {pillar.description}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="mt-10 border-t border-[#F1F5F9] pt-8 dark:border-[#1E2530]">
+                        <h2 className="font-display text-base font-extrabold text-[#111827] sm:text-lg dark:text-white">
+                            {storeName}, Belanja #SudahPastiMurahnya
+                        </h2>
+                        <p className="mt-2 text-xs leading-relaxed text-[#475569] sm:text-sm dark:text-[#94A3B8]">
+                            {tenantStore?.description ||
+                                `Selamat datang di ${storeName}, etalase belanja online terpercaya yang menyediakan produk kebutuhan harian, elektronik, perlengkapan rumah, hingga camilan favorit dengan harga bersahabat.`}
+                        </p>
+
+                        {seoExpanded && (
+                            <div className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#475569] sm:text-sm dark:text-[#94A3B8]">
+                                <p>
+                                    Tak perlu ragu berbelanja di {storeName}{' '}
+                                    karena setiap produk telah diperiksa stok
+                                    serta dikemas dengan rapi sebelum dikirimkan
+                                    ke alamat Anda.
+                                </p>
+                                <p>
+                                    Pemesanan dapat dibayar melalui Bayar di
+                                    Tempat (COD) maupun Transfer Bank, dan
+                                    langsung terhubung ke WhatsApp resmi kami{' '}
+                                    {tenantStore?.whatsapp ?? ''} untuk
+                                    kemudahan konfirmasi.
+                                </p>
+                            </div>
+                        )}
+
+                        <button
+                            type="button"
+                            onClick={() => setSeoExpanded((prev) => !prev)}
+                            className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#0077FF] hover:underline"
+                        >
+                            {seoExpanded ? (
+                                <>
+                                    Tutup Selengkapnya
+                                    <ChevronUp className="size-3.5" />
+                                </>
+                            ) : (
+                                <>
+                                    Baca Selengkapnya
+                                    <ChevronDown className="size-3.5" />
+                                </>
+                            )}
+                        </button>
+                    </div>
+                </div>
+            </section>
         </StorefrontLayout>
     );
 }
