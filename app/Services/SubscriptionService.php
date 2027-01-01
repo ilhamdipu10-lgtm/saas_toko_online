@@ -178,7 +178,12 @@ class SubscriptionService
      */
     private function paymentMethod(array $payload, Payment $payment): ?string
     {
-        foreach ([$payload['channel']['id'] ?? null, $payload['channel']['name'] ?? null] as $nested) {
+        foreach ([
+            $payload['channel']['id'] ?? null,
+            $payload['channel']['name'] ?? null,
+            $payload['transaction']['payment_channel'] ?? null,
+            $payload['service']['id'] ?? null,
+        ] as $nested) {
             if (is_string($nested) && trim($nested) !== '') {
                 return strtolower(trim($nested));
             }

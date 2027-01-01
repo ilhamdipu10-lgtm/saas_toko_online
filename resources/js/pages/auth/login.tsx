@@ -51,7 +51,11 @@ export default function Login({
           })
         : register();
 
-    const googleHref = googleAuth.url('saas-toko-online.test');
+    const centralHost =
+        typeof window !== 'undefined'
+            ? window.location.host
+            : 'saas-toko-online.test';
+    const googleHref = googleAuth.url(centralHost);
 
     const leftPanel = (
         <div className="mx-auto w-full max-w-md space-y-6">

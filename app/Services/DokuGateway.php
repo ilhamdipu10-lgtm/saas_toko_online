@@ -60,7 +60,9 @@ class DokuGateway
                 'email' => $owner->email,
             ],
             'additional_info' => [
-                'override_notification_url' => route('webhooks.doku'),
+                'override_notification_url' => filled(config('billing.doku.webhook_url'))
+                    ? (string) config('billing.doku.webhook_url')
+                    : route('webhooks.doku'),
             ],
         ];
 
@@ -102,6 +104,47 @@ class DokuGateway
             'checkout_id' => $sessionId,
             'redirect_url' => $redirectUrl,
         ];
+    }
+
+    /**
+     * Query DOKU's Check Status API for a pending Checkout invoice.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function fetchOrderStatus(Payment $payment): ?array
+    {
+        $clientId = trim((string) config('billing.doku.client_id'));
+        $secretKey = trim((string) config('billing.doku.secret_key'));
+
+        if ($clientId === '' || $secretKey === '' || $payment->order_id === '') {
+            return null;
+        }
+
+        $requestTarget = '/orders/v1/status/'.rawurlencode($payment->order_id);
+        $requestId = (string) Str::uuid();
+        $timestamp = now()->utc()->format('Y-m-d\TH:i:s\Z');
+        $signature = $this->getSignature($clientId, $requestId, $timestamp, $requestTarget, $secretKey);
+
+        $response = Http::withHeaders([
+            'Client-Id' => $clientId,
+            'Request-Id' => $requestId,
+            'Request-Timestamp' => $timestamp,
+            'Signature' => $signature,
+        ])
+            ->timeout(8)
+            ->get($this->baseUrl().$requestTarget);
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $decoded = $response->json();
+
+        if (! is_array($decoded) || $decoded === [] || array_is_list($decoded)) {
+            return null;
+        }
+
+        return $decoded;
     }
 
     /**
@@ -165,6 +208,18 @@ class DokuGateway
         $digest = base64_encode(hash('sha256', $body, true));
 
         $stringToSign = "Client-Id:{$clientId}\nRequest-Id:{$requestId}\nRequest-Timestamp:{$timestamp}\nRequest-Target:{$requestTarget}\nDigest:{$digest}";
+
+        return 'HMACSHA256='.base64_encode(hash_hmac('sha256', $stringToSign, $secretKey, true));
+    }
+
+    private function getSignature(
+        string $clientId,
+        string $requestId,
+        string $timestamp,
+        string $requestTarget,
+        string $secretKey,
+    ): string {
+        $stringToSign = "Client-Id:{$clientId}\nRequest-Id:{$requestId}\nRequest-Timestamp:{$timestamp}\nRequest-Target:{$requestTarget}";
 
         return 'HMACSHA256='.base64_encode(hash_hmac('sha256', $stringToSign, $secretKey, true));
     }

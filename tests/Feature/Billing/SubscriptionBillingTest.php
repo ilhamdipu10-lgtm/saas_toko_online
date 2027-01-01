@@ -41,6 +41,7 @@ function configureDoku(): void
     config()->set('billing.doku.client_id', 'test-client-id');
     config()->set('billing.doku.secret_key', 'test-secret-key');
     config()->set('billing.doku.is_production', false);
+    config()->set('billing.doku.webhook_url', null);
 }
 
 /**
@@ -626,6 +627,134 @@ test('super admin panel forbids regular users and lets admin extend or suspend a
             ->assertRedirect();
 
         expect($tenant->subscription()->firstOrFail()->status)->toBe(Subscription::STATUS_ACTIVE);
+    } finally {
+        cleanupBillingTenant($tenant);
+    }
+});
+
+test('billing page reconciles pending DOKU e-wallet payment via Check Status API', function () {
+    $this->travelTo(Carbon::parse('2026-12-30 10:00:00'));
+    configureDoku();
+
+    $owner = User::factory()->create();
+    $tenant = makeBillingTenant($owner, 'billing-check-status');
+
+    try {
+        $subscription = $tenant->subscription()->firstOrFail();
+        $payment = createPendingPayment($subscription, [
+            'redirect_url' => 'https://sandbox.doku.com/checkout-link-v2/session-sp',
+        ]);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            "https://api-sandbox.doku.com/orders/v1/status/{$payment->order_id}" => Http::response([
+                'order' => [
+                    'invoice_number' => $payment->order_id,
+                    'amount' => 19900,
+                    'status' => 'ORDER_GENERATED',
+                ],
+                'transaction' => [
+                    'status' => 'SUCCESS',
+                    'payment_channel' => 'SHOPEEPAY',
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('stores.billing.show', $tenant))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('store-admin/billing')
+                ->where('pendingPayment', null)
+                ->where('payments.0.status', Payment::STATUS_PAID)
+                ->where('payments.0.method', 'shopeepay')
+                ->where('subscription.status', Subscription::STATUS_ACTIVE)
+            );
+
+        expect($payment->refresh()->status)->toBe(Payment::STATUS_PAID)
+            ->and($payment->method)->toBe('shopeepay');
+    } finally {
+        cleanupBillingTenant($tenant);
+    }
+});
+
+test('manual billing sync reports pending status cleanly when gateway returns pending', function () {
+    configureDoku();
+
+    $owner = User::factory()->create();
+    $tenant = makeBillingTenant($owner, 'billing-sync-pending');
+
+    try {
+        $subscription = $tenant->subscription()->firstOrFail();
+        $payment = createPendingPayment($subscription);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            "https://api-sandbox.doku.com/orders/v1/status/{$payment->order_id}" => Http::response([
+                'order' => [
+                    'invoice_number' => $payment->order_id,
+                    'amount' => 19900,
+                ],
+                'transaction' => [
+                    'status' => 'PENDING',
+                ],
+            ], 200),
+        ]);
+
+        $this->actingAs($owner)
+            ->from(route('stores.billing.show', $tenant))
+            ->post(route('stores.billing.sync', $tenant))
+            ->assertRedirect(route('stores.billing.show', $tenant))
+            ->assertSessionHas('error');
+
+        expect($payment->refresh()->status)->toBe(Payment::STATUS_PENDING);
+    } finally {
+        cleanupBillingTenant($tenant);
+    }
+});
+
+test('checkout uses configured custom DOKU webhook url and tunnel host reaches webhook route', function () {
+    $this->travelTo(Carbon::parse('2026-12-30 10:00:00'));
+    configureDoku();
+    config()->set('billing.doku.webhook_url', 'https://3fc3kxh0-8000.asse.devtunnels.ms/webhooks/doku');
+
+    Http::fake([
+        'https://api-sandbox.doku.com/checkout/v1/payment' => Http::response([
+            'message' => ['SUCCESS'],
+            'response' => [
+                'order' => ['session_id' => 'session-tunnel'],
+                'payment' => ['url' => 'https://sandbox.doku.com/checkout-link-v2/session-tunnel'],
+            ],
+        ], 200),
+    ]);
+
+    $owner = User::factory()->create();
+    $tenant = makeBillingTenant($owner, 'checkout-tunnel');
+
+    try {
+        $this->actingAs($owner)
+            ->post(route('stores.billing.checkout', $tenant))
+            ->assertRedirect('https://sandbox.doku.com/checkout-link-v2/session-tunnel');
+
+        Http::assertSent(fn (ClientRequest $request): bool => $request->data()['additional_info']['override_notification_url']
+            === 'https://3fc3kxh0-8000.asse.devtunnels.ms/webhooks/doku');
+
+        $payment = Payment::query()->where('tenant_id', $tenant->id)->firstOrFail();
+        $payload = dokuNotificationPayload($payment, [
+            'channel' => ['id' => null, 'name' => null],
+            'transaction' => [
+                'status' => 'SUCCESS',
+                'payment_channel' => 'SHOPEEPAY',
+            ],
+        ]);
+        $headers = dokuNotificationHeaders($payload);
+
+        $this->postJson('https://3fc3kxh0-8000.asse.devtunnels.ms/webhooks/doku', $payload, $headers)
+            ->assertOk()
+            ->assertJson(['status' => 'ok']);
+
+        expect($payment->refresh()->status)->toBe(Payment::STATUS_PAID)
+            ->and($payment->method)->toBe('shopeepay');
     } finally {
         cleanupBillingTenant($tenant);
     }

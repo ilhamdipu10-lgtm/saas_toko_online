@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 use Throwable;
 
 class SocialiteController extends Controller
@@ -48,8 +49,20 @@ class SocialiteController extends Controller
 
     public function handleGoogleCallback(Request $request, StoreProvisioner $provisioner): RedirectResponse
     {
+        $driver = Socialite::driver('google');
+        $redirect = config('services.google.redirect');
+
+        if (
+            is_string($redirect)
+            && $redirect !== ''
+            && ! str_starts_with($redirect, 'http')
+            && $driver instanceof AbstractProvider
+        ) {
+            $driver = $driver->redirectUrl(url($redirect));
+        }
+
         try {
-            $socialUser = Socialite::driver('google')->user();
+            $socialUser = $driver->user();
         } catch (Throwable) {
             return redirect()->route('login')
                 ->with('error', 'Login Google gagal. Silakan coba lagi.');

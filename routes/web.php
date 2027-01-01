@@ -15,6 +15,15 @@ use App\Http\Controllers\Webhooks\DokuWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /**
+ * DOKU webhook endpoint accepts both the central domains and public tunnel
+ * hosts used during local testing (e.g. Dev Tunnels). Signature validation
+ * inside DokuWebhookController authenticates every payload.
+ */
+Route::post('webhooks/doku', DokuWebhookController::class)
+    ->middleware('throttle:120,1')
+    ->name('webhooks.doku');
+
+/**
  * Central (platform) routes. The domain constraint keeps them on the
  * central hosts only, so tenant storefront routes own the subdomains.
  */
@@ -22,10 +31,6 @@ Route::domain('{centralHost}')
     ->where(['centralHost' => '(saas-toko-online\.test|tokoku\.com|localhost|127\.0\.0\.1)'])
     ->group(function (): void {
         Route::get('/', LandingController::class)->name('home');
-
-        Route::post('webhooks/doku', DokuWebhookController::class)
-            ->middleware('throttle:120,1')
-            ->name('webhooks.doku');
 
         Route::middleware(['guest', 'throttle:10,1'])->group(function (): void {
             Route::get('auth/google', [SocialiteController::class, 'redirectToGoogle'])->name('auth.google');
@@ -48,6 +53,9 @@ Route::domain('{centralHost}')
                     Route::post('billing/checkout', [BillingController::class, 'checkout'])
                         ->middleware('throttle:10,1')
                         ->name('stores.billing.checkout');
+                    Route::post('billing/sync', [BillingController::class, 'sync'])
+                        ->middleware('throttle:15,1')
+                        ->name('stores.billing.sync');
 
                     Route::get('products', [ProductController::class, 'index'])->name('stores.products.index');
                     Route::get('products/create', [ProductController::class, 'create'])->name('stores.products.create');

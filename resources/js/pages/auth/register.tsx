@@ -69,15 +69,19 @@ export default function Register({
         ? login({ query: { subdomain: sanitizedSubdomain } })
         : login();
 
+    const centralHost =
+        typeof window !== 'undefined'
+            ? window.location.host
+            : 'saas-toko-online.test';
     const googleHref = hasSubdomain
-        ? googleAuth.url('saas-toko-online.test', {
+        ? googleAuth.url(centralHost, {
               query: {
                   subdomain: sanitizedSubdomain,
                   plan: selectedPlan,
                   ...(storeName.trim() ? { store_name: storeName.trim() } : {}),
               },
           })
-        : googleAuth.url('saas-toko-online.test');
+        : googleAuth.url(centralHost);
 
     const handleSubdomainChange = (rawValue: string) => {
         const cleaned = rawValue.toLowerCase().replace(/[^a-z0-9-]/g, '');
@@ -302,8 +306,9 @@ export default function Register({
                                                         </span>
                                                     </div>
                                                     <p className="mt-1 leading-relaxed text-[#6B5F53] dark:text-[#A3988D]">
-                                                        Gratis 14 hari pertama. Tanpa
-                                                        potongan komisi penjualan.
+                                                        Gratis 14 hari pertama.
+                                                        Tanpa potongan komisi
+                                                        penjualan.
                                                     </p>
                                                     <InputError
                                                         message={errors.plan}

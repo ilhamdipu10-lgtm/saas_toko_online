@@ -6,6 +6,7 @@ import {
     CreditCard,
     ExternalLink,
     Info,
+    RefreshCw,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -78,6 +79,7 @@ function paymentMethodLabel(method: string | null): string {
         emoney_ovo: 'OVO',
         emoney_dana: 'DANA',
         emoney_shopee_pay: 'ShopeePay',
+        emoney_shopeepay: 'ShopeePay',
         emoney_linkaja: 'LinkAja',
         emoney_doku: 'DOKU Wallet',
         online_to_offline_alfa: 'Alfamart/Alfa Group',
@@ -88,7 +90,10 @@ function paymentMethodLabel(method: string | null): string {
     return labels[method] ?? method.replaceAll('_', ' ');
 }
 
-function statusDescription(subscription: StoreSubscriptionSummary, graceDays: number): string {
+function statusDescription(
+    subscription: StoreSubscriptionSummary,
+    graceDays: number,
+): string {
     switch (subscription.status) {
         case 'trialing':
             return `Masa trial kamu tersisa ${subscription.days_left} hari. Setelah trial berakhir, etalase tetap aktif selama masa tenggang ${graceDays} hari sebelum ditangguhkan.`;
@@ -103,8 +108,16 @@ function statusDescription(subscription: StoreSubscriptionSummary, graceDays: nu
     }
 }
 
-export default function Billing({ store, subscription, plan, payments, pendingPayment, dokuConfigured }: Props) {
+export default function Billing({
+    store,
+    subscription,
+    plan,
+    payments,
+    pendingPayment,
+    dokuConfigured,
+}: Props) {
     const [processing, setProcessing] = useState(false);
+    const [syncing, setSyncing] = useState(false);
     const isBlocked = !subscription.is_accessible;
 
     const startCheckout = () => {
@@ -125,15 +138,35 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
         );
     };
 
+    const checkPaymentStatus = () => {
+        if (syncing) {
+            return;
+        }
+
+        setSyncing(true);
+        router.post(
+            `/stores/${store.id}/billing/sync`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setSyncing(false),
+            },
+        );
+    };
+
     return (
         <>
             <Head title={`Langganan ${store.name}`} />
             <div className="space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Langganan Toko</h1>
+                        <h1 className="text-2xl font-bold tracking-tight">
+                            Langganan Toko
+                        </h1>
                         <p className="mt-1 text-sm text-slate-500">
-                            Paket Standar untuk {store.name} · {formatRupiah(plan.price)} / {plan.interval_days} hari
+                            Paket Standar untuk {store.name} ·{' '}
+                            {formatRupiah(plan.price)} / {plan.interval_days}{' '}
+                            hari
                         </p>
                     </div>
                     <Badge
@@ -148,8 +181,15 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                     <div className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
                         <AlertTriangle className="mt-0.5 size-5 shrink-0" />
                         <div>
-                            <p className="font-semibold">Etalase publik sedang nonaktif</p>
-                            <p className="mt-1 text-red-800">{statusDescription(subscription, plan.grace_days)}</p>
+                            <p className="font-semibold">
+                                Etalase publik sedang nonaktif
+                            </p>
+                            <p className="mt-1 text-red-800">
+                                {statusDescription(
+                                    subscription,
+                                    plan.grace_days,
+                                )}
+                            </p>
                         </div>
                     </div>
                 )}
@@ -159,7 +199,12 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                         <AlertTriangle className="mt-0.5 size-5 shrink-0" />
                         <div>
                             <p className="font-semibold">Pembayaran tertunda</p>
-                            <p className="mt-1 text-amber-800">{statusDescription(subscription, plan.grace_days)}</p>
+                            <p className="mt-1 text-amber-800">
+                                {statusDescription(
+                                    subscription,
+                                    plan.grace_days,
+                                )}
+                            </p>
                         </div>
                     </div>
                 )}
@@ -172,24 +217,33 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                         </div>
                         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                             <div>
-                                <dt className="text-xs text-slate-500">Masa aktif berakhir</dt>
+                                <dt className="text-xs text-slate-500">
+                                    Masa aktif berakhir
+                                </dt>
                                 <dd className="mt-1 text-base font-semibold">
                                     {subscription.ends_at_label ?? '-'}
                                 </dd>
                             </div>
                             <div>
                                 <dt className="text-xs text-slate-500">
-                                    {subscription.status === 'trialing' ? 'Sisa masa trial' : 'Sisa masa aktif'}
+                                    {subscription.status === 'trialing'
+                                        ? 'Sisa masa trial'
+                                        : 'Sisa masa aktif'}
                                 </dt>
                                 <dd className="mt-1 text-base font-semibold">
-                                    {subscription.days_left > 0 ? `${subscription.days_left} hari` : 'Habis'}
+                                    {subscription.days_left > 0
+                                        ? `${subscription.days_left} hari`
+                                        : 'Habis'}
                                 </dd>
                             </div>
                             {subscription.status === 'past_due' && (
                                 <div className="sm:col-span-2">
-                                    <dt className="text-xs text-slate-500">Batas masa tenggang</dt>
+                                    <dt className="text-xs text-slate-500">
+                                        Batas masa tenggang
+                                    </dt>
                                     <dd className="mt-1 text-base font-semibold text-amber-800">
-                                        {subscription.grace_ends_at_label ?? '-'}
+                                        {subscription.grace_ends_at_label ??
+                                            '-'}
                                     </dd>
                                 </div>
                             )}
@@ -202,12 +256,20 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                     <section className="rounded-xl border border-slate-200 bg-white p-5">
                         <div className="flex items-center justify-between gap-3">
                             <div>
-                                <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Paket</p>
-                                <h2 className="mt-1 text-lg font-bold">Standar</h2>
+                                <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+                                    Paket
+                                </p>
+                                <h2 className="mt-1 text-lg font-bold">
+                                    Standar
+                                </h2>
                             </div>
                             <div className="text-right">
-                                <p className="text-2xl font-bold tabular-nums">{formatRupiah(plan.price)}</p>
-                                <p className="text-xs text-slate-500">per {plan.interval_days} hari</p>
+                                <p className="text-2xl font-bold tabular-nums">
+                                    {formatRupiah(plan.price)}
+                                </p>
+                                <p className="text-xs text-slate-500">
+                                    per {plan.interval_days} hari
+                                </p>
                             </div>
                         </div>
 
@@ -218,7 +280,10 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                                 'Database terpisah tiap toko',
                                 '0% komisi penjualan',
                             ].map((feature) => (
-                                <li key={feature} className="flex items-start gap-2">
+                                <li
+                                    key={feature}
+                                    className="flex items-start gap-2"
+                                >
                                     <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
                                     <span>{feature}</span>
                                 </li>
@@ -242,30 +307,48 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                         </Button>
 
                         {pendingPayment?.redirect_url && dokuConfigured && (
-                            <a
-                                href={pendingPayment.redirect_url}
-                                className="mt-3 inline-flex items-center justify-center gap-1.5 text-sm font-medium text-blue-700 hover:underline"
-                            >
-                                Buka halaman pembayaran DOKU
-                                <ExternalLink className="size-3.5" />
-                            </a>
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                <a
+                                    href={pendingPayment.redirect_url}
+                                    className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline"
+                                >
+                                    Buka halaman pembayaran DOKU
+                                    <ExternalLink className="size-3.5" />
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={checkPaymentStatus}
+                                    disabled={syncing}
+                                    className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-slate-900 disabled:opacity-50"
+                                >
+                                    <RefreshCw
+                                        className={`size-3.5 ${syncing ? 'animate-spin' : ''}`}
+                                    />
+                                    {syncing
+                                        ? 'Memeriksa…'
+                                        : 'Periksa Status Pembayaran'}
+                                </button>
+                            </div>
                         )}
 
                         {!dokuConfigured && (
                             <div className="mt-4 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
                                 <Info className="mt-0.5 size-4 shrink-0" />
                                 <span>
-                                    Payment gateway belum dikonfigurasi. Isi <code>DOKU_CLIENT_ID</code> dan{' '}
-                                    <code>DOKU_SECRET_KEY</code> di <code>.env</code> (mode sandbox:{' '}
-                                    <code>DOKU_IS_PRODUCTION=false</code>) untuk mengaktifkan pembayaran
-                                    QRIS/VA/e-wallet.
+                                    Payment gateway belum dikonfigurasi. Isi{' '}
+                                    <code>DOKU_CLIENT_ID</code> dan{' '}
+                                    <code>DOKU_SECRET_KEY</code> di{' '}
+                                    <code>.env</code> (mode sandbox:{' '}
+                                    <code>DOKU_IS_PRODUCTION=false</code>) untuk
+                                    mengaktifkan pembayaran QRIS/VA/e-wallet.
                                 </span>
                             </div>
                         )}
 
                         <p className="mt-3 text-xs leading-relaxed text-slate-500">
-                            Pembayaran sukses menambah {plan.interval_days} hari dihitung dari masa aktif
-                            terakhir, bukan dari tanggal bayar.
+                            Pembayaran sukses menambah {plan.interval_days} hari
+                            dihitung dari masa aktif terakhir, bukan dari
+                            tanggal bayar.
                         </p>
                     </section>
                 </div>
@@ -273,23 +356,36 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                 <section className="rounded-xl border border-slate-200 bg-white">
                     <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                         <h2 className="font-semibold">Riwayat Pembayaran</h2>
-                        <span className="text-xs text-slate-500">{payments.length} transaksi terakhir</span>
+                        <span className="text-xs text-slate-500">
+                            {payments.length} transaksi terakhir
+                        </span>
                     </div>
 
                     {payments.length === 0 ? (
                         <div className="px-5 py-10 text-center text-sm text-slate-500">
-                            Belum ada transaksi pembayaran. Klik &ldquo;Bayar Sekarang&rdquo; untuk memulai.
+                            Belum ada transaksi pembayaran. Klik &ldquo;Bayar
+                            Sekarang&rdquo; untuk memulai.
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[640px] text-left text-sm">
                                 <thead className="border-b border-slate-100 bg-slate-50 text-xs text-slate-500">
                                     <tr>
-                                        <th className="px-5 py-3 font-medium">Order ID</th>
-                                        <th className="px-5 py-3 font-medium">Nominal</th>
-                                        <th className="px-5 py-3 font-medium">Metode</th>
-                                        <th className="px-5 py-3 font-medium">Status</th>
-                                        <th className="px-5 py-3 font-medium">Tanggal</th>
+                                        <th className="px-5 py-3 font-medium">
+                                            Order ID
+                                        </th>
+                                        <th className="px-5 py-3 font-medium">
+                                            Nominal
+                                        </th>
+                                        <th className="px-5 py-3 font-medium">
+                                            Metode
+                                        </th>
+                                        <th className="px-5 py-3 font-medium">
+                                            Status
+                                        </th>
+                                        <th className="px-5 py-3 font-medium">
+                                            Tanggal
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -302,7 +398,9 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                                                 {formatRupiah(payment.amount)}
                                             </td>
                                             <td className="px-5 py-3 text-slate-600">
-                                                {paymentMethodLabel(payment.method)}
+                                                {paymentMethodLabel(
+                                                    payment.method,
+                                                )}
                                             </td>
                                             <td className="px-5 py-3">
                                                 <Badge
@@ -313,7 +411,9 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                                                 </Badge>
                                             </td>
                                             <td className="px-5 py-3 text-xs text-slate-500">
-                                                {payment.paid_at_label ?? payment.created_at_label ?? '-'}
+                                                {payment.paid_at_label ??
+                                                    payment.created_at_label ??
+                                                    '-'}
                                             </td>
                                         </tr>
                                     ))}

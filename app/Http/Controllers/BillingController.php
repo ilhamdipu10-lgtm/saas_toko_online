@@ -26,6 +26,17 @@ class BillingController extends Controller
     {
         $subscription = $this->subscriptions->ensureForTenant($tenant);
 
+        $pending = $subscription->payments()
+            ->where('status', Payment::STATUS_PENDING)
+            ->where('provider', 'doku')
+            ->latest()
+            ->first();
+
+        if ($pending !== null && $this->gateway->isConfigured()) {
+            $this->reconcilePendingPayment($pending);
+            $subscription->refresh();
+        }
+
         $payments = $subscription->payments()
             ->latest()
             ->limit(20)
@@ -119,5 +130,74 @@ class BillingController extends Controller
         }
 
         return Inertia::location((string) $payment->redirect_url);
+    }
+
+    public function sync(Request $request, string $centralHost, Tenant $tenant): RedirectResponse
+    {
+        $subscription = $this->subscriptions->ensureForTenant($tenant);
+
+        if (! $this->gateway->isConfigured()) {
+            return back()->with('error', 'DOKU belum dikonfigurasi di server ini.');
+        }
+
+        $pending = $subscription->payments()
+            ->where('status', Payment::STATUS_PENDING)
+            ->where('provider', 'doku')
+            ->latest()
+            ->first();
+
+        if ($pending === null) {
+            return back()->with('success', 'Tidak ada transaksi tertunda yang perlu diperiksa.');
+        }
+
+        $outcome = $this->reconcilePendingPayment($pending);
+
+        return match ($outcome) {
+            Payment::STATUS_PAID => back()->with('success', 'Pembayaran berhasil dikonfirmasi! Masa aktif toko telah diperpanjang.'),
+            Payment::STATUS_EXPIRED => back()->with('error', 'Transaksi pembayaran sudah kedaluwarsa. Silakan buat pembayaran baru.'),
+            default => back()->with('error', 'Status di DOKU masih menunggu penyelesaian atau belum dapat diverifikasi.'),
+        };
+    }
+
+    private function reconcilePendingPayment(Payment $payment): ?string
+    {
+        try {
+            $payload = $this->gateway->fetchOrderStatus($payment);
+        } catch (Throwable) {
+            return null;
+        }
+
+        if ($payload === null) {
+            return null;
+        }
+
+        $invoiceNumber = $payload['order']['invoice_number'] ?? null;
+        $receivedAmount = $payload['order']['amount'] ?? null;
+
+        if (
+            ! is_string($invoiceNumber)
+            || $invoiceNumber !== $payment->order_id
+            || ! is_numeric($receivedAmount)
+            || abs((float) $receivedAmount - $payment->amount) > 0.01
+        ) {
+            return null;
+        }
+
+        $transactionStatus = strtoupper(trim(is_string($payload['transaction']['status'] ?? null) ? $payload['transaction']['status'] : ''));
+        $orderStatus = strtoupper(trim(is_string($payload['order']['status'] ?? null) ? $payload['order']['status'] : ''));
+
+        if ($transactionStatus === 'SUCCESS') {
+            $this->subscriptions->markPaid($payment, $payload);
+
+            return Payment::STATUS_PAID;
+        }
+
+        if ($orderStatus === 'ORDER_EXPIRED' || $transactionStatus === 'EXPIRED') {
+            $this->subscriptions->markUnsuccessful($payment, Payment::STATUS_EXPIRED, $payload);
+
+            return Payment::STATUS_EXPIRED;
+        }
+
+        return Payment::STATUS_PENDING;
     }
 }
