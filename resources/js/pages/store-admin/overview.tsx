@@ -3,6 +3,7 @@ import {
     AlertTriangle,
     ArrowRight,
     DollarSign,
+    LayoutTemplate,
     Package,
     Plus,
     ShoppingBag,
@@ -10,7 +11,11 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatRupiah } from '@/lib/format';
-import { ORDER_STATUS_LABELS, type ManagedStore, type StoreOrder } from '@/types/store';
+import {
+    ORDER_STATUS_LABELS,
+    type ManagedStore,
+    type StoreOrder,
+} from '@/types/store';
 
 type LowStockProduct = { id: number; name: string; stock: number };
 
@@ -29,8 +34,13 @@ export default function Overview() {
     const ordersCount = page.props.orders_count as number;
     const newOrdersCount = page.props.new_orders_count as number;
     const revenue = page.props.revenue as number;
-    const recentOrders = (page.props.recent_orders as StoreOrder[] | undefined) ?? [];
-    const lowStock = (page.props.low_stock_products as LowStockProduct[] | undefined) ?? [];
+    const recentOrders =
+        (page.props.recent_orders as StoreOrder[] | undefined) ?? [];
+    const lowStock =
+        (page.props.low_stock_products as LowStockProduct[] | undefined) ?? [];
+    const activeTemplate = page.props.active_template as
+        | { key: string; name: string }
+        | undefined;
 
     const stats = [
         {
@@ -38,9 +48,21 @@ export default function Overview() {
             value: `${activeProductsCount} dari ${productsCount}`,
             icon: Package,
         },
-        { label: 'Total Pesanan', value: String(ordersCount), icon: ShoppingBag },
-        { label: 'Pesanan Baru', value: String(newOrdersCount), icon: ShoppingBag },
-        { label: 'Pendapatan (Selesai)', value: formatRupiah(revenue), icon: DollarSign },
+        {
+            label: 'Total Pesanan',
+            value: String(ordersCount),
+            icon: ShoppingBag,
+        },
+        {
+            label: 'Pesanan Baru',
+            value: String(newOrdersCount),
+            icon: ShoppingBag,
+        },
+        {
+            label: 'Pendapatan (Selesai)',
+            value: formatRupiah(revenue),
+            icon: DollarSign,
+        },
     ];
 
     return (
@@ -49,7 +71,9 @@ export default function Overview() {
             <div className="space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight">{store.name}</h1>
+                        <h1 className="text-2xl font-bold tracking-tight">
+                            {store.name}
+                        </h1>
                         <p className="mt-1 text-sm text-slate-500">
                             Ringkasan toko{' '}
                             <a
@@ -70,7 +94,17 @@ export default function Overview() {
                             </Link>
                         </Button>
                         <Button variant="outline" asChild>
-                            <Link href={`/stores/${store.id}/orders`}>Lihat Pesanan</Link>
+                            <Link href={`/stores/${store.id}/templates`}>
+                                <LayoutTemplate className="size-4" />
+                                {activeTemplate
+                                    ? `Template: ${activeTemplate.name}`
+                                    : 'Pilih Template'}
+                            </Link>
+                        </Button>
+                        <Button variant="outline" asChild>
+                            <Link href={`/stores/${store.id}/orders`}>
+                                Lihat Pesanan
+                            </Link>
                         </Button>
                     </div>
                 </div>
@@ -82,10 +116,14 @@ export default function Overview() {
                             className="rounded-xl border border-slate-200 bg-white p-5"
                         >
                             <div className="flex items-center justify-between">
-                                <p className="text-sm text-slate-500">{stat.label}</p>
+                                <p className="text-sm text-slate-500">
+                                    {stat.label}
+                                </p>
                                 <stat.icon className="size-4.5 text-slate-400" />
                             </div>
-                            <p className="mt-2 text-2xl font-bold">{stat.value}</p>
+                            <p className="mt-2 text-2xl font-bold">
+                                {stat.value}
+                            </p>
                         </div>
                     ))}
                 </div>
@@ -98,8 +136,13 @@ export default function Overview() {
                         </h2>
                         <ul className="mt-3 space-y-1.5 text-sm text-amber-900">
                             {lowStock.map((product) => (
-                                <li key={product.id} className="flex justify-between gap-3">
-                                    <span className="truncate">{product.name}</span>
+                                <li
+                                    key={product.id}
+                                    className="flex justify-between gap-3"
+                                >
+                                    <span className="truncate">
+                                        {product.name}
+                                    </span>
                                     <span className="shrink-0 font-medium">
                                         Sisa {product.stock}
                                     </span>
@@ -127,7 +170,8 @@ export default function Overview() {
                     </div>
                     {recentOrders.length === 0 ? (
                         <p className="px-5 py-10 text-center text-sm text-slate-500">
-                            Belum ada pesanan masuk. Bagikan link tokomu ke pelanggan ya.
+                            Belum ada pesanan masuk. Bagikan link tokomu ke
+                            pelanggan ya.
                         </p>
                     ) : (
                         <ul className="divide-y divide-slate-100">
@@ -139,7 +183,8 @@ export default function Overview() {
                                     >
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate text-sm font-medium">
-                                                {order.code} — {order.customer_name}
+                                                {order.code} —{' '}
+                                                {order.customer_name}
                                             </p>
                                             <p className="text-xs text-slate-500">
                                                 {order.created_at}
@@ -152,7 +197,9 @@ export default function Overview() {
                                             variant="secondary"
                                             className={`border-0 ${statusClasses[order.status] ?? 'bg-slate-100 text-slate-700'}`}
                                         >
-                                            {ORDER_STATUS_LABELS[order.status] ?? order.status}
+                                            {ORDER_STATUS_LABELS[
+                                                order.status
+                                            ] ?? order.status}
                                         </Badge>
                                     </Link>
                                 </li>

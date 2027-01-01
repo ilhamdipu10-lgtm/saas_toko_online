@@ -1,5 +1,5 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
-import { AlertTriangle } from 'lucide-react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { AlertTriangle, LayoutTemplate } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +20,9 @@ export default function Settings() {
     const page = usePage();
     const store = page.props.store as ManagedStore;
     const settings = (page.props.settings as StoreSettings | undefined) ?? {};
+    const activeTemplate = page.props.activeTemplate as
+        | { key: string; name: string }
+        | undefined;
     const [confirmingDelete, setConfirmingDelete] = useState(false);
 
     const form = useForm({
@@ -49,9 +52,12 @@ export default function Settings() {
             <Head title="Pengaturan Toko" />
             <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Pengaturan Toko</h1>
+                    <h1 className="text-2xl font-bold tracking-tight">
+                        Pengaturan Toko
+                    </h1>
                     <p className="mt-1 text-sm text-slate-500">
-                        Informasi ini tampil di etalase {store.domain}. Paket saat ini:{' '}
+                        Informasi ini tampil di etalase {store.domain}. Paket
+                        saat ini:{' '}
                         <span className="font-medium text-slate-700">
                             {PLAN_LABELS[store.plan] ?? store.plan}
                         </span>
@@ -68,11 +74,15 @@ export default function Settings() {
                         <Input
                             id="name"
                             value={form.data.name}
-                            onChange={(e) => form.setData('name', e.target.value)}
+                            onChange={(e) =>
+                                form.setData('name', e.target.value)
+                            }
                             required
                         />
                         {form.errors.name && (
-                            <p className="text-sm text-red-600">{form.errors.name}</p>
+                            <p className="text-sm text-red-600">
+                                {form.errors.name}
+                            </p>
                         )}
                     </div>
 
@@ -81,11 +91,15 @@ export default function Settings() {
                         <Input
                             id="tagline"
                             value={form.data.tagline}
-                            onChange={(e) => form.setData('tagline', e.target.value)}
+                            onChange={(e) =>
+                                form.setData('tagline', e.target.value)
+                            }
                             placeholder="cth: Sembako segar, harga bersahabat"
                         />
                         {form.errors.tagline && (
-                            <p className="text-sm text-red-600">{form.errors.tagline}</p>
+                            <p className="text-sm text-red-600">
+                                {form.errors.tagline}
+                            </p>
                         )}
                     </div>
 
@@ -94,12 +108,16 @@ export default function Settings() {
                         <Textarea
                             id="description"
                             value={form.data.description}
-                            onChange={(e) => form.setData('description', e.target.value)}
+                            onChange={(e) =>
+                                form.setData('description', e.target.value)
+                            }
                             rows={3}
                             placeholder="Ceritakan tokomu dalam satu-dua kalimat…"
                         />
                         {form.errors.description && (
-                            <p className="text-sm text-red-600">{form.errors.description}</p>
+                            <p className="text-sm text-red-600">
+                                {form.errors.description}
+                            </p>
                         )}
                     </div>
 
@@ -109,14 +127,19 @@ export default function Settings() {
                             <Input
                                 id="whatsapp"
                                 value={form.data.whatsapp}
-                                onChange={(e) => form.setData('whatsapp', e.target.value)}
+                                onChange={(e) =>
+                                    form.setData('whatsapp', e.target.value)
+                                }
                                 placeholder="cth: 081234567890"
                             />
                             <p className="text-xs text-slate-400">
-                                Tombol chat WhatsApp di etalase mengarah ke nomor ini.
+                                Tombol chat WhatsApp di etalase mengarah ke
+                                nomor ini.
                             </p>
                             {form.errors.whatsapp && (
-                                <p className="text-sm text-red-600">{form.errors.whatsapp}</p>
+                                <p className="text-sm text-red-600">
+                                    {form.errors.whatsapp}
+                                </p>
                             )}
                         </div>
 
@@ -125,28 +148,44 @@ export default function Settings() {
                             <Input
                                 id="address"
                                 value={form.data.address}
-                                onChange={(e) => form.setData('address', e.target.value)}
+                                onChange={(e) =>
+                                    form.setData('address', e.target.value)
+                                }
                                 placeholder="cth: Jl. Merdeka No. 12, Bandung"
                             />
                             {form.errors.address && (
-                                <p className="text-sm text-red-600">{form.errors.address}</p>
+                                <p className="text-sm text-red-600">
+                                    {form.errors.address}
+                                </p>
                             )}
                         </div>
                     </div>
 
                     <div className="space-y-2">
-                        <Label htmlFor="primary_color">Warna Utama Etalase</Label>
+                        <Label htmlFor="primary_color">
+                            Warna Utama Etalase
+                        </Label>
                         <div className="flex max-w-sm items-center gap-3">
                             <input
                                 id="primary_color"
                                 type="color"
                                 value={colorValue}
-                                onChange={(e) => form.setData('primary_color', e.target.value)}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'primary_color',
+                                        e.target.value,
+                                    )
+                                }
                                 className="size-10 shrink-0 cursor-pointer rounded-md border border-slate-300 bg-white p-1"
                             />
                             <Input
                                 value={form.data.primary_color}
-                                onChange={(e) => form.setData('primary_color', e.target.value)}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'primary_color',
+                                        e.target.value,
+                                    )
+                                }
                                 placeholder="#2563EB"
                                 className="font-mono"
                             />
@@ -158,13 +197,38 @@ export default function Settings() {
                             </span>
                         </div>
                         {form.errors.primary_color && (
-                            <p className="text-sm text-red-600">{form.errors.primary_color}</p>
+                            <p className="text-sm text-red-600">
+                                {form.errors.primary_color}
+                            </p>
                         )}
                     </div>
 
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+                        <div>
+                            <p className="text-xs font-medium text-slate-500">
+                                Template Etalase Aktif
+                            </p>
+                            <p className="text-sm font-semibold text-slate-900">
+                                {activeTemplate?.name ?? 'Marketplace Modern'}
+                            </p>
+                        </div>
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={`/stores/${store.id}/templates`}>
+                                <LayoutTemplate className="size-4" />
+                                Pilih / Ganti Template
+                            </Link>
+                        </Button>
+                    </div>
+
                     <div className="border-t border-slate-100 pt-5">
-                        <Button type="submit" disabled={form.processing} size="lg">
-                            {form.processing ? 'Menyimpan…' : 'Simpan Pengaturan'}
+                        <Button
+                            type="submit"
+                            disabled={form.processing}
+                            size="lg"
+                        >
+                            {form.processing
+                                ? 'Menyimpan…'
+                                : 'Simpan Pengaturan'}
                         </Button>
                     </div>
                 </form>
@@ -175,8 +239,9 @@ export default function Settings() {
                         Hapus Toko
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-red-700">
-                        Menghapus toko akan menghapus seluruh data toko beserta databasenya secara
-                        permanen. Tindakan ini tidak bisa dibatalkan.
+                        Menghapus toko akan menghapus seluruh data toko beserta
+                        databasenya secara permanen. Tindakan ini tidak bisa
+                        dibatalkan.
                     </p>
                     {!confirmingDelete ? (
                         <Button
@@ -198,7 +263,9 @@ export default function Settings() {
                                 onClick={deleteStore}
                                 disabled={form.processing}
                             >
-                                {form.processing ? 'Menghapus…' : 'Ya, Hapus Permanen'}
+                                {form.processing
+                                    ? 'Menghapus…'
+                                    : 'Ya, Hapus Permanen'}
                             </Button>
                             <Button
                                 type="button"

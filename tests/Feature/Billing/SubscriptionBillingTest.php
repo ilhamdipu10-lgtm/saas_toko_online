@@ -759,3 +759,105 @@ test('checkout uses configured custom DOKU webhook url and tunnel host reaches w
         cleanupBillingTenant($tenant);
     }
 });
+
+test('super admin is separated from store dashboard and can view cross-store payments and invoices', function () {
+    $admin = User::factory()->create(['email' => 'superadmin-uji@tokoku.test']);
+    $admin->forceFill(['is_admin' => true])->save();
+
+    $owner = User::factory()->create();
+    $tenant = makeBillingTenant($owner, 'toko-invoice-admin');
+
+    try {
+        $subscription = $tenant->subscription()->firstOrFail();
+        $paid = createPendingPayment($subscription, [
+            'order_id' => 'SUB-ADMIN-PAID-1',
+            'status' => Payment::STATUS_PAID,
+            'method' => 'shopeepay',
+            'paid_at' => now(),
+        ]);
+
+        // Logging in as super admin redirects straight to admin panel, not store dashboard.
+        $this->post(route('login'), [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect(route('admin.stores.index'));
+
+        $this->actingAs($admin)->get(route('dashboard'))->assertRedirect(route('admin.stores.index'));
+        $this->actingAs($admin)->get(route('stores.create'))->assertRedirect(route('admin.stores.index'));
+
+        $this->actingAs($admin)
+            ->get(route('admin.stores.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('super-admin/stores/index')
+                ->has('recentPayments', 1)
+                ->where('recentPayments.0.order_id', 'SUB-ADMIN-PAID-1')
+            );
+
+        $this->actingAs($admin)
+            ->get(route('admin.payments.index', ['status' => 'paid', 'search' => 'SUB-ADMIN-PAID-1']))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('super-admin/payments/index')
+                ->has('payments', 1)
+                ->where('payments.0.store_name', $tenant->name)
+            );
+
+        $this->actingAs($admin)
+            ->get(route('admin.payments.invoice', $paid))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('super-admin/payments/invoice')
+                ->where('payment.order_id', 'SUB-ADMIN-PAID-1')
+            );
+
+        // Regular owner cannot access super admin payment routes.
+        $this->actingAs($owner)->get(route('admin.payments.index'))->assertForbidden();
+        $this->actingAs($owner)->get(route('admin.payments.invoice', $paid))->assertForbidden();
+    } finally {
+        cleanupBillingTenant($tenant);
+    }
+});
+
+test('store owner can view own billing invoice and cannot access another stores invoice', function () {
+    $ownerA = User::factory()->create();
+    $ownerB = User::factory()->create();
+    $tenantA = makeBillingTenant($ownerA, 'invoice-owner-a');
+    $tenantB = makeBillingTenant($ownerB, 'invoice-owner-b');
+
+    try {
+        $subA = $tenantA->subscription()->firstOrFail();
+        $subB = $tenantB->subscription()->firstOrFail();
+
+        $paymentA = createPendingPayment($subA, [
+            'order_id' => 'SUB-OWNER-A',
+            'status' => Payment::STATUS_PAID,
+            'method' => 'qris',
+            'paid_at' => now(),
+        ]);
+        $paymentB = createPendingPayment($subB, [
+            'order_id' => 'SUB-OWNER-B',
+        ]);
+
+        $this->actingAs($ownerA)
+            ->get(route('stores.billing.invoice', ['tenant' => $tenantA, 'payment' => $paymentA]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('store-admin/invoice')
+                ->where('payment.order_id', 'SUB-OWNER-A')
+                ->where('store.name', $tenantA->name)
+            );
+
+        // Cross-tenant invoice access on own store URL must 404; accessing other store must 403.
+        $this->actingAs($ownerA)
+            ->get(route('stores.billing.invoice', ['tenant' => $tenantA, 'payment' => $paymentB]))
+            ->assertNotFound();
+
+        $this->actingAs($ownerA)
+            ->get(route('stores.billing.invoice', ['tenant' => $tenantB, 'payment' => $paymentB]))
+            ->assertForbidden();
+    } finally {
+        cleanupBillingTenant($tenantA);
+        cleanupBillingTenant($tenantB);
+    }
+});

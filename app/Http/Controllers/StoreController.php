@@ -13,11 +13,20 @@ use Throwable;
 
 class StoreController extends Controller
 {
-    public function create(Request $request, StoreProvisioner $provisioner): Response
+    public function create(Request $request, StoreProvisioner $provisioner): Response|RedirectResponse
     {
+        if ($request->user()?->isAdmin()) {
+            return redirect()->route('admin.stores.index');
+        }
+
+        if ($existingStore = $request->user()->tenants()->first()) {
+            return redirect()->route('stores.show', $existingStore)
+                ->with('error', 'Satu akun hanya dapat memiliki 1 toko.');
+        }
+
         return Inertia::render('stores/create', [
             'suffix' => config('tenancy.domain_suffix'),
-            'storesCount' => $request->user()->tenants()->count(),
+            'storesCount' => 0,
             'initialSubdomain' => $provisioner->sanitizeSubdomain($request->query('subdomain')),
             'initialPlan' => 'standard',
         ]);
@@ -25,6 +34,15 @@ class StoreController extends Controller
 
     public function store(Request $request, StoreProvisioner $provisioner): RedirectResponse
     {
+        if ($request->user()?->isAdmin()) {
+            return redirect()->route('admin.stores.index');
+        }
+
+        if ($existingStore = $request->user()->tenants()->first()) {
+            return redirect()->route('stores.show', $existingStore)
+                ->with('error', 'Satu akun hanya dapat memiliki 1 toko.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'subdomain' => ['required', ...$provisioner->subdomainRules()],

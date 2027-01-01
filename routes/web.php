@@ -5,11 +5,13 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TemplateController;
 use App\Http\Controllers\Auth\SocialiteController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\SuperAdmin\PaymentController as SuperAdminPaymentController;
 use App\Http\Controllers\SuperAdmin\StoreController as SuperAdminStoreController;
 use App\Http\Controllers\Webhooks\DokuWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +52,7 @@ Route::domain('{centralHost}')
                     Route::delete('/', [StoreController::class, 'destroy'])->name('stores.destroy');
 
                     Route::get('billing', [BillingController::class, 'show'])->name('stores.billing.show');
+                    Route::get('billing/invoices/{payment}', [BillingController::class, 'invoice'])->name('stores.billing.invoice');
                     Route::post('billing/checkout', [BillingController::class, 'checkout'])
                         ->middleware('throttle:10,1')
                         ->name('stores.billing.checkout');
@@ -75,6 +78,9 @@ Route::domain('{centralHost}')
 
                     Route::get('settings', [SettingsController::class, 'edit'])->name('stores.settings.edit');
                     Route::put('settings', [SettingsController::class, 'update'])->name('stores.settings.update');
+
+                    Route::get('templates', [TemplateController::class, 'index'])->name('stores.templates.index');
+                    Route::put('templates', [TemplateController::class, 'update'])->name('stores.templates.update');
                 });
         });
 
@@ -82,10 +88,14 @@ Route::domain('{centralHost}')
             ->prefix('admin')
             ->name('admin.')
             ->group(function (): void {
+                Route::get('/', fn () => redirect()->route('admin.stores.index'))->name('home');
                 Route::get('stores', [SuperAdminStoreController::class, 'index'])->name('stores.index');
                 Route::post('stores/{tenant}/extend', [SuperAdminStoreController::class, 'extend'])->name('stores.extend');
                 Route::post('stores/{tenant}/suspend', [SuperAdminStoreController::class, 'suspend'])->name('stores.suspend');
                 Route::post('stores/{tenant}/activate', [SuperAdminStoreController::class, 'activate'])->name('stores.activate');
+
+                Route::get('payments', [SuperAdminPaymentController::class, 'index'])->name('payments.index');
+                Route::get('payments/{payment}/invoice', [SuperAdminPaymentController::class, 'invoice'])->name('payments.invoice');
             });
 
         require __DIR__.'/settings.php';

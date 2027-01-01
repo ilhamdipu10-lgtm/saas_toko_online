@@ -6,6 +6,7 @@ use App\Models\Payment;
 use App\Models\Tenant;
 use App\Services\DokuGateway;
 use App\Services\SubscriptionService;
+use App\Support\PaymentPresenter;
 use App\Support\StorePresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,19 +42,7 @@ class BillingController extends Controller
             ->latest()
             ->limit(20)
             ->get()
-            ->map(fn (Payment $payment): array => [
-                'id' => $payment->id,
-                'order_id' => $payment->order_id,
-                'amount' => $payment->amount,
-                'currency' => $payment->currency,
-                'status' => $payment->status,
-                'status_label' => $payment->statusLabel(),
-                'method' => $payment->method,
-                'paid_at' => $payment->paid_at?->toIso8601String(),
-                'paid_at_label' => $payment->paid_at?->format('d M Y H:i'),
-                'created_at' => $payment->created_at?->toIso8601String(),
-                'created_at_label' => $payment->created_at?->format('d M Y H:i'),
-            ])
+            ->map(fn (Payment $payment): array => PaymentPresenter::from($payment))
             ->all();
 
         $pending = $subscription->payments()
@@ -157,6 +146,37 @@ class BillingController extends Controller
             Payment::STATUS_EXPIRED => back()->with('error', 'Transaksi pembayaran sudah kedaluwarsa. Silakan buat pembayaran baru.'),
             default => back()->with('error', 'Status di DOKU masih menunggu penyelesaian atau belum dapat diverifikasi.'),
         };
+    }
+
+    public function invoice(Request $request, string $centralHost, Tenant $tenant, Payment $payment): Response
+    {
+        abort_unless((string) $payment->tenant_id === (string) $tenant->id, 404);
+
+        $subscription = $this->subscriptions->ensureForTenant($tenant);
+
+        if ($payment->status === Payment::STATUS_PENDING && $payment->provider === 'doku' && $this->gateway->isConfigured()) {
+            $this->reconcilePendingPayment($payment);
+            $payment->refresh();
+            $subscription->refresh();
+        }
+
+        $tenant->loadMissing('owner');
+
+        return Inertia::render('store-admin/invoice', [
+            'store' => StorePresenter::from($tenant),
+            'owner' => [
+                'name' => $tenant->owner?->name,
+                'email' => $tenant->owner?->email,
+            ],
+            'payment' => PaymentPresenter::from($payment),
+            'plan' => [
+                'code' => config('billing.plan.code'),
+                'name' => config('billing.plan.name'),
+                'price' => (int) config('billing.plan.price'),
+                'currency' => config('billing.plan.currency'),
+                'interval_days' => (int) config('billing.plan.interval_days'),
+            ],
+        ]);
     }
 
     private function reconcilePendingPayment(Payment $payment): ?string

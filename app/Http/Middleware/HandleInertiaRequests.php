@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Tenant\StoreSetting;
+use App\Support\StoreTemplate;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -80,6 +81,7 @@ class HandleInertiaRequests extends Middleware
             'whatsapp' => $settings?->whatsapp,
             'address' => $settings?->address,
             'primary_color' => $settings?->primary_color ?? '#2563EB',
+            'template' => StoreTemplate::normalize($settings?->template),
             'plan' => tenant('plan'),
         ];
     }

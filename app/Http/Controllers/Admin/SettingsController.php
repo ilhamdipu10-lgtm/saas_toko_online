@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant;
 use App\Models\Tenant\StoreSetting;
 use App\Support\StorePresenter;
+use App\Support\StoreTemplate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,7 +27,9 @@ class SettingsController extends Controller
                 'whatsapp' => null,
                 'address' => null,
                 'primary_color' => '#2563EB',
+                'template' => StoreTemplate::DEFAULT,
             ],
+            'activeTemplate' => StoreTemplate::find($settings['template'] ?? null),
         ]);
     }
 

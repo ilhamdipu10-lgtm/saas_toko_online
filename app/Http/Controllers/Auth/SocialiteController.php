@@ -120,6 +120,11 @@ class SocialiteController extends Controller
         $claimedStoreName = $request->session()->pull('claimed_store_name');
 
         if (is_string($claimedSubdomain) && $claimedSubdomain !== '') {
+            if ($user->tenants()->exists()) {
+                return redirect()->route('dashboard')
+                    ->with('error', 'Akun ini sudah memiliki 1 toko. Satu akun hanya dapat memiliki 1 toko.');
+            }
+
             $availabilityError = $provisioner->validateSubdomainAvailability($claimedSubdomain);
             if ($availabilityError !== null) {
                 return redirect()->route('stores.create', ['subdomain' => $claimedSubdomain])
@@ -145,6 +150,10 @@ class SocialiteController extends Controller
                 return redirect()->route('stores.create', ['subdomain' => $claimedSubdomain])
                     ->with('error', 'Gagal mendaftarkan toko. Silakan coba lagi.');
             }
+        }
+
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.stores.index');
         }
 
         return redirect()->intended(route('dashboard'));

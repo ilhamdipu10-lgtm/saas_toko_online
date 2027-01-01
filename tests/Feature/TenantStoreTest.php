@@ -156,3 +156,68 @@ test('storefront checkout creates an order and reduces stock', function () {
         expect($remainingStock)->toBe($initialStock - 2);
     });
 });
+
+test('a user account can only own one store', function () {
+    $owner = User::factory()->create();
+
+    withTestTenant($owner, 'toko-satu-akun', function (Tenant $tenant) use ($owner): void {
+        $this->actingAs($owner)
+            ->get(route('stores.create'))
+            ->assertRedirect(route('stores.show', $tenant))
+            ->assertSessionHas('error');
+
+        $this->actingAs($owner)
+            ->post(route('stores.store'), [
+                'name' => 'Toko Kedua',
+                'subdomain' => 'toko-kedua-akun',
+                'plan' => 'standard',
+            ])
+            ->assertRedirect(route('stores.show', $tenant))
+            ->assertSessionHas('error');
+
+        expect($owner->tenants()->count())->toBe(1);
+    });
+});
+
+test('store owner can view and switch storefront templates', function () {
+    $owner = User::factory()->create();
+    $stranger = User::factory()->create();
+
+    withTestTenant($owner, 'template-uji', function (Tenant $tenant) use ($owner, $stranger): void {
+        $host = 'template-uji.'.config('tenancy.domain_suffix');
+
+        $this->actingAs($owner)
+            ->get(route('stores.templates.index', $tenant))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('store-admin/templates')
+                ->where('currentTemplate', 'marketplace')
+                ->has('templates', 3)
+            );
+
+        $this->actingAs($owner)
+            ->put(route('stores.templates.update', $tenant), [
+                'template' => 'minimalist',
+            ])
+            ->assertRedirect();
+
+        $this->get('http://'.$host.'/')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('storefront/home')
+                ->where('tenantStore.template', 'minimalist')
+            );
+
+        $this->actingAs($owner)
+            ->put(route('stores.templates.update', $tenant), [
+                'template' => 'unknown-template',
+            ])
+            ->assertSessionHasErrors('template');
+
+        $this->actingAs($stranger)
+            ->put(route('stores.templates.update', $tenant), [
+                'template' => 'catalog',
+            ])
+            ->assertForbidden();
+    });
+});

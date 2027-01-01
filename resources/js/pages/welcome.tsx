@@ -183,6 +183,7 @@ export default function Welcome() {
     const featuredStores =
         (page.props.featuredStores as FeaturedStore[] | undefined) ?? [];
     const demoStoreUrl = page.props.demoStoreUrl as string | null | undefined;
+    const hasStore = Boolean(page.props.hasStore);
     const isLoggedIn = Boolean(auth?.user);
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -208,9 +209,13 @@ export default function Welcome() {
         }
         const opts = Object.keys(query).length > 0 ? { query } : undefined;
 
-        return isLoggedIn
-            ? createStore('saas-toko-online.test', opts)
-            : register(opts);
+        if (isLoggedIn) {
+            return hasStore
+                ? dashboard('saas-toko-online.test')
+                : createStore('saas-toko-online.test', opts);
+        }
+
+        return register(opts);
     };
 
     const createStoreHref = buildStoreHref();
@@ -824,9 +829,9 @@ export default function Welcome() {
                                     Satu paket jelas, Rp19.900/bulan
                                 </h2>
                                 <p className="mt-3 text-[#5C5248] dark:text-[#B5AAA0]">
-                                    Gratis 14 hari pertama untuk mencoba semua fitur. Tanpa
-                                    potongan komisi transaksi, tanpa tingkatan paket yang
-                                    membingungkan.
+                                    Gratis 14 hari pertama untuk mencoba semua
+                                    fitur. Tanpa potongan komisi transaksi,
+                                    tanpa tingkatan paket yang membingungkan.
                                 </p>
                             </div>
 
@@ -856,15 +861,17 @@ export default function Welcome() {
                                     </div>
 
                                     <ul className="mt-6 flex-1 space-y-3 text-sm text-[#4E453D] dark:text-[#D5CCC2]">
-                                        {standardPlan.features.map((feature) => (
-                                            <li
-                                                key={feature}
-                                                className="flex items-start gap-2.5"
-                                            >
-                                                <Check className="mt-0.5 size-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
-                                                <span>{feature}</span>
-                                            </li>
-                                        ))}
+                                        {standardPlan.features.map(
+                                            (feature) => (
+                                                <li
+                                                    key={feature}
+                                                    className="flex items-start gap-2.5"
+                                                >
+                                                    <Check className="mt-0.5 size-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
+                                                    <span>{feature}</span>
+                                                </li>
+                                            ),
+                                        )}
                                     </ul>
 
                                     <Button
@@ -872,12 +879,17 @@ export default function Welcome() {
                                         className="mt-8 w-full bg-[#0F766E] text-white hover:bg-[#0D625B] dark:bg-[#14B8A6] dark:text-[#042F2E] dark:hover:bg-[#2DD4BF]"
                                         asChild
                                     >
-                                        <Link href={buildStoreHref(standardPlan.id)}>
+                                        <Link
+                                            href={buildStoreHref(
+                                                standardPlan.id,
+                                            )}
+                                        >
                                             {standardPlan.cta}
                                         </Link>
                                     </Button>
                                     <p className="mt-3 text-center text-xs text-[#6B5F53] dark:text-[#A3988D]">
-                                        Aktivasi instan · Bayar via QRIS, VA, atau e-wallet
+                                        Aktivasi instan · Bayar via QRIS, VA,
+                                        atau e-wallet
                                     </p>
                                 </article>
                             </div>
@@ -1062,16 +1074,18 @@ export default function Welcome() {
                                                 Dashboard Saya
                                             </Link>
                                         </li>
-                                        <li>
-                                            <Link
-                                                href={createStore(
-                                                    'saas-toko-online.test',
-                                                )}
-                                                className="hover:text-[#181411] dark:hover:text-[#FBF8F3]"
-                                            >
-                                                Buat Toko Baru
-                                            </Link>
-                                        </li>
+                                        {!hasStore && (
+                                            <li>
+                                                <Link
+                                                    href={createStore(
+                                                        'saas-toko-online.test',
+                                                    )}
+                                                    className="hover:text-[#181411] dark:hover:text-[#FBF8F3]"
+                                                >
+                                                    Buat Toko Pertama
+                                                </Link>
+                                            </li>
+                                        )}
                                     </>
                                 ) : (
                                     <>

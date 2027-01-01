@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Payment;
 use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Services\SubscriptionService;
+use App\Support\PaymentPresenter;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -40,12 +42,26 @@ class StoreController extends Controller
             ->count();
         $price = (int) config('billing.plan.price');
 
+        $recentPayments = Payment::query()
+            ->with(['tenant.domains', 'tenant.owner'])
+            ->latest()
+            ->limit(10)
+            ->get()
+            ->map(fn (Payment $payment): array => PaymentPresenter::forAdmin($payment))
+            ->all();
+
+        $totalRevenue = (int) Payment::query()
+            ->where('status', Payment::STATUS_PAID)
+            ->sum('amount');
+
         return Inertia::render('super-admin/stores/index', [
             'stores' => $stores,
+            'recentPayments' => $recentPayments,
             'summary' => [
                 'total_stores' => count($stores),
                 'active_stores' => $activeStores,
                 'estimated_mrr' => $activeStores * $price,
+                'total_revenue' => $totalRevenue,
             ],
             'plan' => [
                 'name' => config('billing.plan.name'),

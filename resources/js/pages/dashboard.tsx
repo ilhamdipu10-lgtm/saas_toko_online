@@ -2,10 +2,10 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import {
     CreditCard,
     ExternalLink,
+    LayoutTemplate,
     Package,
     Plus,
     Settings2,
-    ShieldCheck,
     ShoppingBag,
     Store,
 } from 'lucide-react';
@@ -21,11 +21,18 @@ import {
 export default function Dashboard() {
     const page = usePage();
     const stores = (page.props.stores as DashboardStore[] | undefined) ?? [];
-    const auth = page.props.auth as { user?: { is_admin?: boolean } } | undefined;
-    const isAdmin = Boolean(auth?.user?.is_admin);
+    const canCreateStore =
+        (page.props.canCreateStore as boolean | undefined) ??
+        stores.length === 0;
 
-    const totalProducts = stores.reduce((sum, store) => sum + store.products_count, 0);
-    const totalNewOrders = stores.reduce((sum, store) => sum + store.new_orders_count, 0);
+    const totalProducts = stores.reduce(
+        (sum, store) => sum + store.products_count,
+        0,
+    );
+    const totalNewOrders = stores.reduce(
+        (sum, store) => sum + store.new_orders_count,
+        0,
+    );
 
     return (
         <>
@@ -33,37 +40,36 @@ export default function Dashboard() {
             <div className="space-y-6 p-4 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Toko Saya</h1>
+                        <h1 className="text-2xl font-bold tracking-tight">
+                            Toko Saya
+                        </h1>
                         <p className="mt-1 text-sm text-slate-500">
-                            Kelola semua toko yang kamu buat di platform Tokoku.
+                            Kelola toko online milikmu (1 akun untuk 1 toko) dan
+                            pilih template etalase kapan saja.
                         </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                        {isAdmin && (
-                            <Button variant="outline" asChild>
-                                <Link href="/admin/stores">
-                                    <ShieldCheck className="size-4" />
-                                    Panel Super Admin
-                                </Link>
-                            </Button>
-                        )}
+                    {canCreateStore && (
                         <Button asChild>
                             <Link href="/stores/create">
                                 <Plus className="size-4" />
-                                Buat Toko Baru
+                                Buat Toko Pertama
                             </Link>
                         </Button>
-                    </div>
+                    )}
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
                     <div className="rounded-xl border border-slate-200 bg-white p-5">
-                        <p className="text-sm text-slate-500">Total Toko</p>
-                        <p className="mt-1 text-3xl font-bold">{stores.length}</p>
+                        <p className="text-sm text-slate-500">Status Toko</p>
+                        <p className="mt-1 text-3xl font-bold">
+                            {stores.length > 0 ? 'Aktif (1/1)' : 'Belum Ada'}
+                        </p>
                     </div>
                     <div className="rounded-xl border border-slate-200 bg-white p-5">
                         <p className="text-sm text-slate-500">Total Produk</p>
-                        <p className="mt-1 text-3xl font-bold">{totalProducts}</p>
+                        <p className="mt-1 text-3xl font-bold">
+                            {totalProducts}
+                        </p>
                     </div>
                     <div
                         className={`rounded-xl border p-5 ${
@@ -73,7 +79,9 @@ export default function Dashboard() {
                         }`}
                     >
                         <p className="text-sm text-slate-500">Pesanan Baru</p>
-                        <p className="mt-1 text-3xl font-bold">{totalNewOrders}</p>
+                        <p className="mt-1 text-3xl font-bold">
+                            {totalNewOrders}
+                        </p>
                         {totalNewOrders > 0 && (
                             <p className="mt-1 text-xs text-amber-700">
                                 Ada pesanan yang menunggu diproses.
@@ -87,10 +95,13 @@ export default function Dashboard() {
                         <span className="flex size-14 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                             <Store className="size-7" />
                         </span>
-                        <h2 className="mt-4 text-lg font-semibold">Kamu belum punya toko</h2>
+                        <h2 className="mt-4 text-lg font-semibold">
+                            Kamu belum punya toko
+                        </h2>
                         <p className="mt-1 max-w-md text-sm text-slate-500">
-                            Buat toko pertamamu: pilih nama dan subdomain, kami buatkan database
-                            khusus untuk tokomu dan siapkan etalase yang langsung bisa dibagikan.
+                            Buat toko pertamamu: pilih nama dan subdomain, kami
+                            buatkan database khusus untuk tokomu dan siapkan
+                            etalase yang bisa diganti templatenya kapan saja.
                         </p>
                         <Button className="mt-6" asChild>
                             <Link href="/stores/create">
@@ -104,24 +115,36 @@ export default function Dashboard() {
                         {stores.map((store) => (
                             <article
                                 key={store.id}
-                                className="flex flex-col rounded-xl border border-slate-200 bg-white p-5"
+                                className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 md:col-span-2"
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
-                                        <h2 className="truncate font-semibold">{store.name}</h2>
+                                        <h2 className="truncate text-lg font-semibold">
+                                            {store.name}
+                                        </h2>
                                         <a
                                             href={store.url}
                                             target="_blank"
                                             rel="noreferrer"
                                             className="mt-0.5 inline-flex max-w-full items-center gap-1 text-xs text-slate-500 hover:text-blue-700"
                                         >
-                                            <span className="truncate">{store.domain}</span>
+                                            <span className="truncate">
+                                                {store.domain}
+                                            </span>
                                             <ExternalLink className="size-3 shrink-0" />
                                         </a>
                                     </div>
-                                    <Badge variant="secondary" className="shrink-0">
-                                        {PLAN_LABELS[store.plan] ?? store.plan}
-                                    </Badge>
+                                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                                        {store.template_name && (
+                                            <Badge variant="outline">
+                                                {store.template_name}
+                                            </Badge>
+                                        )}
+                                        <Badge variant="secondary">
+                                            {PLAN_LABELS[store.plan] ??
+                                                store.plan}
+                                        </Badge>
+                                    </div>
                                 </div>
 
                                 {store.description && (
@@ -145,9 +168,11 @@ export default function Dashboard() {
                                                     : 'font-medium text-red-700'
                                             }
                                         >
-                                            {store.subscription.status === 'trialing'
+                                            {store.subscription.status ===
+                                            'trialing'
                                                 ? `Trial tersisa ${store.subscription.days_left} hari`
-                                                : store.subscription.is_accessible
+                                                : store.subscription
+                                                        .is_accessible
                                                   ? `Aktif s.d. ${store.subscription.ends_at_label ?? '-'}`
                                                   : 'Etalase publik nonaktif'}
                                         </span>
@@ -171,20 +196,37 @@ export default function Dashboard() {
                                 </div>
 
                                 <div className="mt-5 flex flex-wrap gap-2 pt-1">
-                                    <Button className="flex-1" asChild>
+                                    <Button
+                                        className="flex-1 sm:flex-none"
+                                        asChild
+                                    >
                                         <Link href={`/stores/${store.id}`}>
                                             <Settings2 className="size-4" />
                                             Kelola Toko
                                         </Link>
                                     </Button>
                                     <Button variant="outline" asChild>
-                                        <Link href={`/stores/${store.id}/billing`}>
+                                        <Link
+                                            href={`/stores/${store.id}/templates`}
+                                        >
+                                            <LayoutTemplate className="size-4" />
+                                            Pilih Template
+                                        </Link>
+                                    </Button>
+                                    <Button variant="outline" asChild>
+                                        <Link
+                                            href={`/stores/${store.id}/billing`}
+                                        >
                                             <CreditCard className="size-4" />
                                             Langganan
                                         </Link>
                                     </Button>
                                     <Button variant="outline" asChild>
-                                        <a href={store.url} target="_blank" rel="noreferrer">
+                                        <a
+                                            href={store.url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
                                             Etalase
                                         </a>
                                     </Button>

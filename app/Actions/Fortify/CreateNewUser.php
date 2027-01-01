@@ -19,28 +19,28 @@ class CreateNewUser implements CreatesNewUsers
     public function __construct(public StoreProvisioner $provisioner) {}
 
     /**
-     * Validate and create a newly registered user, optionally provisioning a claimed store.
+     * Validate and create a newly registered user along with their single store.
      *
      * @param  array<string, mixed>  $input
      */
     public function create(array $input): User
     {
-        $rawSubdomain = $this->provisioner->sanitizeSubdomain($input['subdomain'] ?? null);
-        $hasClaimedSubdomain = is_string($input['subdomain'] ?? null) && trim($input['subdomain']) !== '';
+        $rawSubdomain = is_string($input['subdomain'] ?? null)
+            ? trim(strtolower($input['subdomain']))
+            : '';
+
+        $normalized = [
+            ...$input,
+            'subdomain' => $rawSubdomain,
+        ];
 
         $rules = [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
+            'subdomain' => ['required', ...$this->provisioner->subdomainRules()],
+            'store_name' => ['nullable', 'string', 'max:80'],
+            'plan' => ['nullable', Rule::in(['standard'])],
         ];
-
-        $normalized = $input;
-
-        if ($hasClaimedSubdomain) {
-            $normalized['subdomain'] = $rawSubdomain ?? trim(strtolower((string) $input['subdomain']));
-            $rules['subdomain'] = ['required', ...$this->provisioner->subdomainRules()];
-            $rules['store_name'] = ['nullable', 'string', 'max:80'];
-            $rules['plan'] = ['nullable', Rule::in(['standard'])];
-        }
 
         $validated = Validator::make($normalized, $rules)->validate();
 
@@ -50,33 +50,29 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $validated['password'],
         ]);
 
-        if ($hasClaimedSubdomain && isset($validated['subdomain'])) {
-            $storeName = isset($validated['store_name']) && trim((string) $validated['store_name']) !== ''
-                ? trim((string) $validated['store_name'])
-                : $this->provisioner->defaultStoreName($validated['subdomain']);
+        $storeName = isset($validated['store_name']) && trim((string) $validated['store_name']) !== ''
+            ? trim((string) $validated['store_name'])
+            : $this->provisioner->defaultStoreName($validated['subdomain']);
 
-            $plan = 'standard';
+        try {
+            $tenant = $this->provisioner->provision(
+                owner: $user,
+                name: $storeName,
+                subdomain: $validated['subdomain'],
+                plan: 'standard',
+            );
 
-            try {
-                $tenant = $this->provisioner->provision(
-                    owner: $user,
-                    name: $storeName,
-                    subdomain: $validated['subdomain'],
-                    plan: $plan,
-                );
+            session()->flash(
+                'success',
+                'Akun & toko "'.$tenant->name.'" berhasil didaftarkan di '.$tenant->primaryDomain(),
+            );
+        } catch (Throwable $e) {
+            report($e);
+            $user->delete();
 
-                session()->flash(
-                    'success',
-                    'Akun & toko "'.$tenant->name.'" berhasil didaftarkan di '.$tenant->primaryDomain(),
-                );
-            } catch (Throwable $e) {
-                report($e);
-                $user->delete();
-
-                throw ValidationException::withMessages([
-                    'subdomain' => 'Gagal mendaftarkan toko. Silakan coba beberapa saat lagi.',
-                ]);
-            }
+            throw ValidationException::withMessages([
+                'subdomain' => 'Gagal mendaftarkan toko. Silakan coba beberapa saat lagi.',
+            ]);
         }
 
         return $user;

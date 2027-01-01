@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant;
 use App\Models\Tenant\Order;
 use App\Models\Tenant\Product;
+use App\Models\Tenant\StoreSetting;
 use App\Support\StorePresenter;
+use App\Support\StoreTemplate;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -43,6 +45,8 @@ class OverviewController extends Controller
                 ])
                 ->all();
 
+            $template = StoreTemplate::find(StoreSetting::value('template'));
+
             return [
                 'products_count' => Product::count(),
                 'active_products_count' => Product::active()->count(),
@@ -51,6 +55,7 @@ class OverviewController extends Controller
                 'revenue' => (int) Order::where('status', 'selesai')->sum('total_amount'),
                 'recent_orders' => $recentOrders,
                 'low_stock_products' => $lowStock,
+                'active_template' => $template,
             ];
         });
 

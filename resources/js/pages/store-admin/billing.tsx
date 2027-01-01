@@ -1,18 +1,20 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     AlertTriangle,
     CalendarClock,
     CheckCircle2,
     CreditCard,
     ExternalLink,
+    FileText,
     Info,
     RefreshCw,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { formatRupiah } from '@/lib/format';
+import { formatRupiah, paymentMethodLabel } from '@/lib/format';
 import {
+    PAYMENT_STATUS_CLASSES,
     SUBSCRIPTION_STATUS_CLASSES,
     type ManagedStore,
     type StorePayment,
@@ -39,56 +41,6 @@ type Props = {
     } | null;
     dokuConfigured: boolean;
 };
-
-const paymentStatusClasses: Record<string, string> = {
-    paid: 'bg-emerald-100 text-emerald-800',
-    pending: 'bg-amber-100 text-amber-800',
-    failed: 'bg-red-100 text-red-800',
-    expired: 'bg-slate-100 text-slate-700',
-};
-
-function paymentMethodLabel(method: string | null): string {
-    if (!method) {
-        return '-';
-    }
-
-    const labels: Record<string, string> = {
-        qris: 'QRIS',
-        va: 'Virtual Account',
-        ewallet: 'E-Wallet',
-        bank_transfer: 'Transfer Bank',
-        bca: 'VA BCA',
-        bni: 'VA BNI',
-        bri: 'VA BRI',
-        mandiri: 'VA Mandiri',
-        permata: 'VA Permata',
-        cimb: 'VA CIMB Niaga',
-        gopay: 'GoPay',
-        shopeepay: 'ShopeePay',
-        ovo: 'OVO',
-        dana: 'DANA',
-        credit_card: 'Kartu Kredit',
-        cstore: 'Gerai Retail',
-        virtual_account_bca: 'VA BCA',
-        virtual_account_bri: 'VA BRI',
-        virtual_account_bni: 'VA BNI',
-        virtual_account_bank_mandiri: 'VA Mandiri',
-        virtual_account_bank_permata: 'VA Permata',
-        virtual_account_bank_cimb: 'VA CIMB Niaga',
-        virtual_account_doku: 'VA DOKU',
-        emoney_ovo: 'OVO',
-        emoney_dana: 'DANA',
-        emoney_shopee_pay: 'ShopeePay',
-        emoney_shopeepay: 'ShopeePay',
-        emoney_linkaja: 'LinkAja',
-        emoney_doku: 'DOKU Wallet',
-        online_to_offline_alfa: 'Alfamart/Alfa Group',
-        online_to_offline_indomaret: 'Indomaret',
-        jenius_pay: 'Jenius Pay',
-    };
-
-    return labels[method] ?? method.replaceAll('_', ' ');
-}
 
 function statusDescription(
     subscription: StoreSubscriptionSummary,
@@ -386,6 +338,9 @@ export default function Billing({
                                         <th className="px-5 py-3 font-medium">
                                             Tanggal
                                         </th>
+                                        <th className="px-5 py-3 text-right font-medium">
+                                            Invoice
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -405,7 +360,7 @@ export default function Billing({
                                             <td className="px-5 py-3">
                                                 <Badge
                                                     variant="secondary"
-                                                    className={`border-0 ${paymentStatusClasses[payment.status] ?? 'bg-slate-100 text-slate-700'}`}
+                                                    className={`border-0 ${PAYMENT_STATUS_CLASSES[payment.status] ?? 'bg-slate-100 text-slate-700'}`}
                                                 >
                                                     {payment.status_label}
                                                 </Badge>
@@ -414,6 +369,20 @@ export default function Billing({
                                                 {payment.paid_at_label ??
                                                     payment.created_at_label ??
                                                     '-'}
+                                            </td>
+                                            <td className="px-5 py-3 text-right">
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    asChild
+                                                >
+                                                    <Link
+                                                        href={`/stores/${store.id}/billing/invoices/${payment.id}`}
+                                                    >
+                                                        <FileText className="size-3.5" />
+                                                        Invoice
+                                                    </Link>
+                                                </Button>
                                             </td>
                                         </tr>
                                     ))}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 
@@ -63,16 +64,28 @@ it('allows registration when recaptcha verification succeeds', function (): void
         'https://www.google.com/recaptcha/api/siteverify' => Http::response(['success' => true], 200),
     ]);
 
+    $subdomain = 'recaptcha-store-uji';
+    $host = $subdomain.'.'.config('tenancy.domain_suffix');
+
     $response = $this->post(route('register.store'), [
         'name' => 'Recaptcha User',
         'email' => 'recaptcha@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'subdomain' => $subdomain,
         'g-recaptcha-response' => 'good-token',
     ]);
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+
+    $tenant = Tenant::query()
+        ->whereHas('domains', fn ($query) => $query->where('domain', $host))
+        ->first();
+    if (function_exists('tenancy') && tenancy()->initialized) {
+        tenancy()->end();
+    }
+    $tenant?->delete();
 });
 
 it('does not block auth when recaptcha is disabled', function (): void {

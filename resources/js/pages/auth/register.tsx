@@ -97,9 +97,9 @@ export default function Register({
                         : 'Buka papan jualanmu sendiri hari ini.'}
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-[#4E453D] dark:text-[#C9BEB4]">
-                    {hasSubdomain
-                        ? 'Sekali daftar, akun pemilik dan etalase tokomu langsung aktif bersama katalog produk awal.'
-                        : 'Satu akun gratis untuk mengklaim subdomain, database terpisah, dan checkout langsung ke WhatsApp.'}
+                    Cukup 1 akun untuk 1 toko. Sekali daftar, etalase dan
+                    katalog awalmu langsung aktif — template tampilan bisa
+                    dipilih dan diganti kapan saja.
                 </p>
             </div>
 
@@ -144,10 +144,10 @@ export default function Register({
                     </div>
                     <div className="flex items-center justify-between py-3.5 text-sm">
                         <span className="text-[#5C5248] dark:text-[#B5AAA0]">
-                            Katalog awal
+                            Template etalase
                         </span>
                         <span className="font-semibold text-[#181411] dark:text-[#FBF8F3]">
-                            Siap diedit setelah daftar
+                            Pilih setelah daftar
                         </span>
                     </div>
                 </div>
@@ -174,15 +174,11 @@ export default function Register({
                 <div className="rounded-2xl border border-[#D8CFC0] bg-white p-6 shadow-[0_24px_48px_-20px_rgba(24,20,17,0.14)] sm:p-8 dark:border-[#362E27] dark:bg-[#211C18]">
                     <div className="mb-6">
                         <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#181411] sm:text-3xl dark:text-[#FBF8F3]">
-                            {hasSubdomain
-                                ? 'Daftar & klaim tokomu'
-                                : 'Buat akun pemilik toko'}
+                            Daftar &amp; klaim tokomu
                         </h1>
                         <p className="mt-1.5 text-sm text-[#5C5248] dark:text-[#B5AAA0]">
-                            Gratis untuk memulai.{' '}
-                            {hasSubdomain
-                                ? 'Link tokomu di bawah akan langsung terdaftar saat registrasi.'
-                                : 'Isi alamat toko sekarang atau buat nanti di dashboard.'}
+                            Cukup 1 akun untuk 1 tokomu. Gratis 14 hari pertama,
+                            dan template etalase bisa dipilih nanti.
                         </p>
                     </div>
 
@@ -206,7 +202,7 @@ export default function Register({
 
                             return (
                                 <>
-                                    {/* Claimed Store Subdomain Box */}
+                                    {/* Single Store Setup Box */}
                                     <div className="space-y-3.5 rounded-xl border border-dashed border-[#C7BCAE] bg-[#FAF6EE] p-4 dark:border-[#3D342C] dark:bg-[#171310]">
                                         <div className="grid gap-1.5">
                                             <div className="flex items-center justify-between gap-2">
@@ -216,10 +212,8 @@ export default function Register({
                                                 >
                                                     Alamat Toko (Subdomain)
                                                 </Label>
-                                                <span className="text-xs text-[#6B5F53] dark:text-[#A3988D]">
-                                                    {hasSubdomain
-                                                        ? 'Aktif otomatis'
-                                                        : 'Opsional'}
+                                                <span className="text-xs font-medium text-[#6B5F53] dark:text-[#A3988D]">
+                                                    1 Akun • 1 Toko
                                                 </span>
                                             </div>
                                             <div className="flex items-center overflow-hidden rounded-lg border border-[#D8CFC0] bg-white px-3 focus-within:border-[#9A3412] focus-within:ring-2 focus-within:ring-[#9A3412]/15 dark:border-[#3D342C] dark:bg-[#211C18]">
@@ -228,6 +222,8 @@ export default function Register({
                                                     id="subdomain"
                                                     name="subdomain"
                                                     type="text"
+                                                    required
+                                                    autoFocus={!hasSubdomain}
                                                     value={subdomain}
                                                     onChange={(e) =>
                                                         handleSubdomainChange(
@@ -260,62 +256,55 @@ export default function Register({
                                             )}
                                         </div>
 
-                                        {hasSubdomain && (
-                                            <>
-                                                <div className="grid gap-1.5">
-                                                    <Label
-                                                        htmlFor="store_name"
-                                                        className="text-xs font-semibold text-[#181411] dark:text-[#FBF8F3]"
-                                                    >
-                                                        Nama Toko
-                                                    </Label>
-                                                    <Input
-                                                        id="store_name"
-                                                        name="store_name"
-                                                        type="text"
-                                                        value={storeName}
-                                                        onChange={(e) =>
-                                                            setStoreName(
-                                                                e.target.value,
-                                                            )
-                                                        }
-                                                        placeholder={formatStoreTitle(
-                                                            sanitizedSubdomain,
-                                                        )}
-                                                        className="h-10 border-[#D8CFC0] bg-white text-sm text-[#181411] dark:border-[#3D342C] dark:bg-[#211C18] dark:text-[#FBF8F3]"
-                                                    />
-                                                    <InputError
-                                                        message={
-                                                            errors.store_name
-                                                        }
-                                                    />
-                                                </div>
+                                        <div className="grid gap-1.5">
+                                            <Label
+                                                htmlFor="store_name"
+                                                className="text-xs font-semibold text-[#181411] dark:text-[#FBF8F3]"
+                                            >
+                                                Nama Toko (opsional)
+                                            </Label>
+                                            <Input
+                                                id="store_name"
+                                                name="store_name"
+                                                type="text"
+                                                value={storeName}
+                                                onChange={(e) =>
+                                                    setStoreName(e.target.value)
+                                                }
+                                                placeholder={
+                                                    hasSubdomain
+                                                        ? formatStoreTitle(
+                                                              sanitizedSubdomain,
+                                                          )
+                                                        : 'Contoh: Toko Berkah Jaya'
+                                                }
+                                                className="h-10 border-[#D8CFC0] bg-white text-sm text-[#181411] dark:border-[#3D342C] dark:bg-[#211C18] dark:text-[#FBF8F3]"
+                                            />
+                                            <InputError
+                                                message={errors.store_name}
+                                            />
+                                        </div>
 
-                                                <div className="rounded-lg border border-[#D8CFC0] bg-white px-3 py-2.5 text-xs dark:border-[#3D342C] dark:bg-[#211C18]">
-                                                    <input
-                                                        type="hidden"
-                                                        name="plan"
-                                                        value={selectedPlan}
-                                                    />
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <span className="font-semibold text-[#181411] dark:text-[#FBF8F3]">
-                                                            Paket Standar
-                                                        </span>
-                                                        <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-                                                            Rp19.900/bln
-                                                        </span>
-                                                    </div>
-                                                    <p className="mt-1 leading-relaxed text-[#6B5F53] dark:text-[#A3988D]">
-                                                        Gratis 14 hari pertama.
-                                                        Tanpa potongan komisi
-                                                        penjualan.
-                                                    </p>
-                                                    <InputError
-                                                        message={errors.plan}
-                                                    />
-                                                </div>
-                                            </>
-                                        )}
+                                        <div className="rounded-lg border border-[#D8CFC0] bg-white px-3 py-2.5 text-xs dark:border-[#3D342C] dark:bg-[#211C18]">
+                                            <input
+                                                type="hidden"
+                                                name="plan"
+                                                value={selectedPlan}
+                                            />
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="font-semibold text-[#181411] dark:text-[#FBF8F3]">
+                                                    Paket Standar
+                                                </span>
+                                                <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                                                    Rp19.900/bln
+                                                </span>
+                                            </div>
+                                            <p className="mt-1 leading-relaxed text-[#6B5F53] dark:text-[#A3988D]">
+                                                Gratis 14 hari pertama. Tanpa
+                                                potongan komisi penjualan.
+                                            </p>
+                                            <InputError message={errors.plan} />
+                                        </div>
                                     </div>
 
                                     <div className="grid gap-2">
@@ -430,9 +419,7 @@ export default function Register({
                                         data-test="register-user-button"
                                     >
                                         {processing && <Spinner />}
-                                        {hasSubdomain
-                                            ? 'Buat Akun & Daftarkan Toko'
-                                            : 'Buat Akun Gratis'}
+                                        Buat Akun &amp; Daftarkan Toko
                                         <ArrowRight className="size-4" />
                                     </Button>
 

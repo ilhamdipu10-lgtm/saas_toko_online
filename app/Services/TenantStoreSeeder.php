@@ -57,6 +57,7 @@ class TenantStoreSeeder
                 'whatsapp' => '6281234567890',
                 'address' => 'Jl. Merdeka No. 12, Bandung, Jawa Barat',
                 'primary_color' => '#0077FF',
+                'template' => 'marketplace',
             ],
             [
                 [
@@ -131,6 +132,7 @@ class TenantStoreSeeder
                 'whatsapp' => '6282212345678',
                 'address' => 'Jl. Senja Raya No. 8, Yogyakarta',
                 'primary_color' => '#B45309',
+                'template' => 'catalog',
             ],
             [
                 [
@@ -181,6 +183,7 @@ class TenantStoreSeeder
                 'whatsapp' => '6281234567890',
                 'address' => 'Indonesia — Siap Kirim & Pickup',
                 'primary_color' => '#0077FF',
+                'template' => 'marketplace',
             ],
             [
                 [

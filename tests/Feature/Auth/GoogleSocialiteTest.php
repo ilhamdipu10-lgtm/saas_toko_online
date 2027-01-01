@@ -216,3 +216,45 @@ it('provisions a claimed store when registering via Google with a subdomain', fu
     }
     $tenant->delete();
 });
+
+it('does not create a second store when an existing store owner signs in via Google with a claimed subdomain', function (): void {
+    config()->set('services.google.client_id', 'client-id');
+    config()->set('services.google.client_secret', 'secret');
+    config()->set('services.google.redirect', 'http://saas-toko-online.test/auth/google/callback');
+
+    $user = User::factory()->create(['email' => 'sudahpunya@example.com', 'google_id' => 'google-existing-1']);
+    $existingTenant = Tenant::create([
+        'owner_id' => $user->id,
+        'name' => 'Toko Pertama',
+        'plan' => 'standard',
+    ]);
+    $existingTenant->createDomain(['domain' => 'toko-pertama-google.'.config('tenancy.domain_suffix')]);
+
+    $redirectProvider = Mockery::mock();
+    $redirectProvider->shouldReceive('scopes')->once()->with(['openid', 'email', 'profile'])->andReturnSelf();
+    $redirectProvider->shouldReceive('redirect')->once()->andReturn(redirect('https://accounts.google.com/o/oauth2/auth'));
+
+    $callbackProvider = Mockery::mock();
+    $callbackProvider->shouldReceive('user')->once()->andReturn(fakeGoogleUser([
+        'id' => 'google-existing-1',
+        'email' => 'sudahpunya@example.com',
+    ]));
+
+    Socialite::shouldReceive('driver')->with('google')->andReturn($redirectProvider, $callbackProvider);
+
+    try {
+        $this->get('/auth/google?subdomain=toko-kedua-google')
+            ->assertRedirect('https://accounts.google.com/o/oauth2/auth');
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHas('error');
+
+        expect($user->tenants()->count())->toBe(1);
+    } finally {
+        if (function_exists('tenancy') && tenancy()->initialized) {
+            tenancy()->end();
+        }
+        $existingTenant->delete();
+    }
+});

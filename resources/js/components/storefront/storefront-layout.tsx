@@ -38,6 +38,7 @@ export function StorefrontLayout({ children }: { children: ReactNode }) {
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const isDark = resolvedAppearance === 'dark';
     const accent = tenantStore?.primary_color ?? '#0077FF';
+    const template = tenantStore?.template ?? 'marketplace';
     const storeName = tenantStore?.name ?? 'Toko Online';
     const waLink = whatsappLink(
         tenantStore?.whatsapp,
@@ -65,6 +66,272 @@ export function StorefrontLayout({ children }: { children: ReactNode }) {
         setSubscribed(true);
         setNewsletterEmail('');
     };
+
+    if (template === 'minimalist') {
+        return (
+            <div className="flex min-h-screen flex-col bg-white font-body text-[#18181B] antialiased dark:bg-[#09090B] dark:text-[#FAFAFA]">
+                <header className="sticky top-0 z-40 border-b border-[#E4E4E7] bg-white/95 backdrop-blur-sm dark:border-[#27272A] dark:bg-[#09090B]/95">
+                    <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                        <Link
+                            href="/"
+                            className="flex min-w-0 items-center gap-2.5"
+                        >
+                            <span
+                                className="flex size-8 shrink-0 items-center justify-center rounded-full text-white"
+                                style={{ backgroundColor: accent }}
+                            >
+                                <Store className="size-4" />
+                            </span>
+                            <span className="truncate font-display text-lg font-bold tracking-tight">
+                                {storeName}
+                            </span>
+                        </Link>
+
+                        <form
+                            onSubmit={submitSearch}
+                            className="hidden max-w-sm flex-1 md:block"
+                            role="search"
+                        >
+                            <div className="flex h-9 items-center rounded-full border border-[#E4E4E7] bg-[#FAFAF9] px-3.5 focus-within:border-[#71717A] dark:border-[#27272A] dark:bg-[#18181B]">
+                                <Search className="mr-2 size-3.5 text-[#71717A]" />
+                                <input
+                                    value={search}
+                                    onChange={(event) =>
+                                        setSearch(event.target.value)
+                                    }
+                                    placeholder={`Cari di ${storeName}…`}
+                                    className="h-full w-full bg-transparent text-xs outline-none placeholder:text-[#A1A1AA]"
+                                />
+                                {search && (
+                                    <button
+                                        type="button"
+                                        onClick={clearSearch}
+                                        aria-label="Hapus pencarian"
+                                        className="ml-1 text-[#71717A]"
+                                    >
+                                        <X className="size-3.5" />
+                                    </button>
+                                )}
+                            </div>
+                        </form>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    updateAppearance(isDark ? 'light' : 'dark')
+                                }
+                                aria-label={
+                                    isDark
+                                        ? 'Aktifkan mode terang'
+                                        : 'Aktifkan mode gelap'
+                                }
+                                className="inline-flex size-9 items-center justify-center rounded-full border border-[#E4E4E7] text-[#52525B] hover:bg-[#F4F4F5] dark:border-[#27272A] dark:text-[#D4D4D8] dark:hover:bg-[#18181B]"
+                            >
+                                {isDark ? (
+                                    <Sun className="size-4" />
+                                ) : (
+                                    <Moon className="size-4" />
+                                )}
+                            </button>
+                            <Link
+                                href="/cart"
+                                className="inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                                style={{ backgroundColor: accent }}
+                                aria-label={`Keranjang (${cartCount} item)`}
+                            >
+                                <ShoppingCart className="size-3.5" />
+                                <span>Keranjang</span>
+                                <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] font-bold tabular-nums">
+                                    {cartCount}
+                                </span>
+                            </Link>
+                        </div>
+                    </div>
+                </header>
+
+                <main className="w-full flex-1">{children}</main>
+
+                <footer className="border-t border-[#E4E4E7] bg-[#FAFAF9] dark:border-[#27272A] dark:bg-[#111113]">
+                    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6 lg:px-8">
+                        <div>
+                            <p className="font-display text-base font-bold">
+                                {storeName}
+                            </p>
+                            {tenantStore?.description && (
+                                <p className="mt-2 text-xs leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
+                                    {tenantStore.description}
+                                </p>
+                            )}
+                        </div>
+                        <div className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                            <p className="font-semibold text-[#18181B] dark:text-white">
+                                Belanja
+                            </p>
+                            <ul className="mt-2.5 space-y-1.5">
+                                <li>
+                                    <Link href="/" className="hover:underline">
+                                        Semua Koleksi
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        href="/?promo=1"
+                                        className="hover:underline"
+                                    >
+                                        Koleksi Promo
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        href="/cart"
+                                        className="hover:underline"
+                                    >
+                                        Keranjang &amp; Checkout
+                                    </Link>
+                                </li>
+                            </ul>
+                        </div>
+                        <div className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
+                            <p className="font-semibold text-[#18181B] dark:text-white">
+                                Kontak
+                            </p>
+                            <ul className="mt-2.5 space-y-1.5">
+                                {tenantStore?.address && (
+                                    <li>{tenantStore.address}</li>
+                                )}
+                                {waLink && (
+                                    <li>
+                                        <a
+                                            href={waLink}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="font-semibold underline"
+                                        >
+                                            WhatsApp {tenantStore?.whatsapp}
+                                        </a>
+                                    </li>
+                                )}
+                                <li>Didukung {appName}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        );
+    }
+
+    if (template === 'catalog') {
+        return (
+            <div className="flex min-h-screen flex-col bg-[#FAF7F2] font-body text-[#1C1917] antialiased dark:bg-[#12100E] dark:text-[#FAFAF9]">
+                <header className="sticky top-0 z-40 border-b border-[#E7E5E4] bg-white/95 backdrop-blur-sm dark:border-[#292524] dark:bg-[#1C1917]/95">
+                    <div className="mx-auto flex h-15 w-full max-w-5xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+                        <Link
+                            href="/"
+                            className="flex min-w-0 items-center gap-2.5"
+                        >
+                            <span
+                                className="flex size-8 shrink-0 items-center justify-center rounded-xl text-white"
+                                style={{ backgroundColor: accent }}
+                            >
+                                <Store className="size-4" />
+                            </span>
+                            <span className="truncate font-display text-base font-extrabold">
+                                {storeName}
+                            </span>
+                        </Link>
+
+                        <form
+                            onSubmit={submitSearch}
+                            className="mx-auto hidden max-w-xs flex-1 sm:block"
+                            role="search"
+                        >
+                            <div className="flex h-9 items-center rounded-xl border border-[#E7E5E4] bg-[#FAF7F2] px-3 focus-within:border-[#A8A29E] dark:border-[#292524] dark:bg-[#12100E]">
+                                <Search className="mr-2 size-3.5 text-[#78716C]" />
+                                <input
+                                    value={search}
+                                    onChange={(event) =>
+                                        setSearch(event.target.value)
+                                    }
+                                    placeholder="Cari menu atau produk…"
+                                    className="h-full w-full bg-transparent text-xs outline-none placeholder:text-[#A8A29E]"
+                                />
+                                {search && (
+                                    <button
+                                        type="button"
+                                        onClick={clearSearch}
+                                        aria-label="Hapus pencarian"
+                                        className="ml-1 text-[#78716C]"
+                                    >
+                                        <X className="size-3.5" />
+                                    </button>
+                                )}
+                            </div>
+                        </form>
+
+                        <div className="ml-auto flex shrink-0 items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    updateAppearance(isDark ? 'light' : 'dark')
+                                }
+                                aria-label={
+                                    isDark
+                                        ? 'Aktifkan mode terang'
+                                        : 'Aktifkan mode gelap'
+                                }
+                                className="inline-flex size-9 items-center justify-center rounded-xl border border-[#E7E5E4] text-[#57534E] dark:border-[#292524] dark:text-[#D6D3D1]"
+                            >
+                                {isDark ? (
+                                    <Sun className="size-4" />
+                                ) : (
+                                    <Moon className="size-4" />
+                                )}
+                            </button>
+                            <Link
+                                href="/cart"
+                                className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
+                                style={{ backgroundColor: accent }}
+                                aria-label={`Keranjang (${cartCount} item)`}
+                            >
+                                <ShoppingCart className="size-3.5" />
+                                <span>Order</span>
+                                <span className="rounded-md bg-white/25 px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums">
+                                    {cartCount}
+                                </span>
+                            </Link>
+                        </div>
+                    </div>
+                </header>
+
+                <main className="w-full flex-1">{children}</main>
+
+                <footer className="border-t border-[#E7E5E4] bg-white dark:border-[#292524] dark:bg-[#1C1917]">
+                    <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[#78716C] sm:px-6 lg:px-8 dark:text-[#A8A29E]">
+                        <span>
+                            <strong>{storeName}</strong>
+                            {tenantStore?.address
+                                ? ` • ${tenantStore.address}`
+                                : ''}
+                        </span>
+                        <div className="flex items-center gap-4">
+                            {waLink && (
+                                <a
+                                    href={waLink}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="font-semibold text-emerald-700 hover:underline dark:text-emerald-400"
+                                >
+                                    WhatsApp Resmi
+                                </a>
+                            )}
+                            <span>Didukung {appName}</span>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        );
+    }
 
     return (
         <div className="flex min-h-screen flex-col bg-white font-body text-[#111827] antialiased selection:bg-[#0077FF] selection:text-white dark:bg-[#0D1117] dark:text-[#F1F5F9]">

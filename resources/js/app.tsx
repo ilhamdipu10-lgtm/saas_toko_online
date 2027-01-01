@@ -6,6 +6,7 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import StoreAdminLayout from '@/layouts/store-admin-layout';
+import SuperAdminLayout from '@/layouts/super-admin-layout';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -23,6 +24,8 @@ void createInertiaApp({
                 return [AppLayout, SettingsLayout];
             case name.startsWith('store-admin/'):
                 return StoreAdminLayout;
+            case name.startsWith('super-admin/'):
+                return SuperAdminLayout;
             case name.startsWith('storefront/'):
                 return null;
             default:

@@ -52,10 +52,22 @@ export type StorePayment = {
     status: string;
     status_label: string;
     method: string | null;
+    provider?: string;
+    provider_transaction_id?: string | null;
+    redirect_url?: string | null;
+    expires_at_label?: string | null;
     paid_at: string | null;
     paid_at_label: string | null;
     created_at: string | null;
     created_at_label: string | null;
+};
+
+export type AdminPayment = StorePayment & {
+    tenant_id: string;
+    store_name: string | null;
+    store_domain: string | null;
+    owner_name: string | null;
+    owner_email: string | null;
 };
 
 export type ManagedStore = {
@@ -68,7 +80,21 @@ export type ManagedStore = {
     subscription?: StoreSubscriptionSummary;
 };
 
+export type StoreTemplateKey = 'marketplace' | 'minimalist' | 'catalog';
+
+export type StoreTemplateDefinition = {
+    key: StoreTemplateKey;
+    name: string;
+    badge: string;
+    fit: string;
+    description: string;
+    highlights: string[];
+    recommended_color: string;
+};
+
 export type DashboardStore = ManagedStore & {
+    template?: StoreTemplateKey;
+    template_name?: string;
     products_count: number;
     orders_count: number;
     new_orders_count: number;
@@ -82,6 +108,7 @@ export type TenantStoreInfo = {
     whatsapp: string | null;
     address: string | null;
     primary_color: string;
+    template?: StoreTemplateKey;
     plan: string | null;
 };
 
@@ -146,6 +173,13 @@ export const SUBSCRIPTION_STATUS_CLASSES: Record<string, string> = {
     past_due: 'bg-amber-100 text-amber-800',
     suspended: 'bg-red-100 text-red-800',
     cancelled: 'bg-slate-100 text-slate-700',
+};
+
+export const PAYMENT_STATUS_CLASSES: Record<string, string> = {
+    paid: 'bg-emerald-100 text-emerald-800',
+    pending: 'bg-amber-100 text-amber-800',
+    failed: 'bg-red-100 text-red-800',
+    expired: 'bg-slate-100 text-slate-700',
 };
 
 export const ORDER_STATUS_LABELS: Record<string, string> = {

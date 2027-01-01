@@ -33,16 +33,48 @@ test('registration screen receives claimed subdomain from query', function () {
         );
 });
 
-test('new users can register', function () {
+test('new users can register and receive one store automatically', function () {
+    config()->set('services.recaptcha.enabled', false);
+
+    $subdomain = 'test-store-reg';
+    $host = $subdomain.'.'.config('tenancy.domain_suffix');
+
     $response = $this->post(route('register.store'), [
         'name' => 'Test User',
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'subdomain' => $subdomain,
     ]);
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+
+    $user = User::where('email', 'test@example.com')->first();
+    $tenant = Tenant::query()
+        ->whereHas('domains', fn ($query) => $query->where('domain', $host))
+        ->first();
+
+    expect($user)->not->toBeNull();
+    expect($tenant)->not->toBeNull();
+    expect($tenant->owner_id)->toBe($user->id);
+    expect($user->tenants()->count())->toBe(1);
+
+    $tenant?->delete();
+});
+
+test('registration requires a store subdomain and does not create an orphan user', function () {
+    config()->set('services.recaptcha.enabled', false);
+
+    $this->from('/register')->post(route('register.store'), [
+        'name' => 'No Store User',
+        'email' => 'nostore@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertSessionHasErrors('subdomain');
+
+    expect(User::where('email', 'nostore@example.com')->exists())->toBeFalse();
+    $this->assertGuest();
 });
 
 test('new users registering with a claimed subdomain get their store provisioned automatically', function () {

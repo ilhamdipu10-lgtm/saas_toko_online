@@ -34,6 +34,7 @@ class LandingController extends Controller
             ],
             'featuredStores' => $featuredStores,
             'demoStoreUrl' => $demoStore?->storeUrl(),
+            'hasStore' => $request->user() ? $request->user()->tenants()->exists() : false,
         ]);
     }
 }

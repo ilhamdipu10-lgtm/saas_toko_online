@@ -5,6 +5,7 @@ import {
     CreditCard,
     ExternalLink,
     LayoutGrid,
+    LayoutTemplate,
     Package,
     Settings,
     ShoppingBag,
@@ -17,7 +18,11 @@ import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { PLAN_LABELS, type ManagedStore } from '@/types/store';
 
-export default function StoreAdminLayout({ children }: { children: ReactNode }) {
+export default function StoreAdminLayout({
+    children,
+}: {
+    children: ReactNode;
+}) {
     const page = usePage();
     const store = page.props.store as ManagedStore | undefined;
     const currentUrl = page.url;
@@ -27,12 +32,42 @@ export default function StoreAdminLayout({ children }: { children: ReactNode }) 
     }
 
     const navItems = [
-        { title: 'Ringkasan', href: `/stores/${store.id}`, icon: LayoutGrid, exact: true },
-        { title: 'Produk', href: `/stores/${store.id}/products`, icon: Package },
-        { title: 'Kategori', href: `/stores/${store.id}/categories`, icon: Tags },
-        { title: 'Pesanan', href: `/stores/${store.id}/orders`, icon: ShoppingBag },
-        { title: 'Langganan', href: `/stores/${store.id}/billing`, icon: CreditCard },
-        { title: 'Pengaturan', href: `/stores/${store.id}/settings`, icon: Settings },
+        {
+            title: 'Ringkasan',
+            href: `/stores/${store.id}`,
+            icon: LayoutGrid,
+            exact: true,
+        },
+        {
+            title: 'Produk',
+            href: `/stores/${store.id}/products`,
+            icon: Package,
+        },
+        {
+            title: 'Kategori',
+            href: `/stores/${store.id}/categories`,
+            icon: Tags,
+        },
+        {
+            title: 'Pesanan',
+            href: `/stores/${store.id}/orders`,
+            icon: ShoppingBag,
+        },
+        {
+            title: 'Template',
+            href: `/stores/${store.id}/templates`,
+            icon: LayoutTemplate,
+        },
+        {
+            title: 'Langganan',
+            href: `/stores/${store.id}/billing`,
+            icon: CreditCard,
+        },
+        {
+            title: 'Pengaturan',
+            href: `/stores/${store.id}/settings`,
+            icon: Settings,
+        },
     ];
 
     const subscription = store.subscription;
@@ -41,8 +76,9 @@ export default function StoreAdminLayout({ children }: { children: ReactNode }) 
         subscription.status === 'trialing' ? (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
                 <span>
-                    <strong className="font-semibold">Masa trial:</strong> tersisa{' '}
-                    {subscription.days_left} hari (sampai {subscription.ends_at_label ?? '-'}).
+                    <strong className="font-semibold">Masa trial:</strong>{' '}
+                    tersisa {subscription.days_left} hari (sampai{' '}
+                    {subscription.ends_at_label ?? '-'}).
                 </span>
                 <Link
                     href={`/stores/${store.id}/billing`}
@@ -79,17 +115,21 @@ export default function StoreAdminLayout({ children }: { children: ReactNode }) 
         exact ? currentUrl === href : currentUrl.startsWith(href);
 
     return (
-        <div className="flex min-h-screen bg-[#F7F8FA] text-slate-900">
+        <div className="flex min-h-screen bg-[#F7F8FA] text-slate-900 print:bg-white">
             {/* Desktop sidebar */}
-            <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white md:flex">
+            <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white md:flex print:hidden">
                 <div className="border-b border-slate-100 p-5">
                     <div className="flex items-center gap-3">
                         <span className="flex size-10 items-center justify-center rounded-lg bg-blue-600 text-white">
                             <Store className="size-5" />
                         </span>
                         <div className="min-w-0">
-                            <p className="truncate font-semibold">{store.name}</p>
-                            <p className="truncate text-xs text-slate-500">{store.domain}</p>
+                            <p className="truncate font-semibold">
+                                {store.name}
+                            </p>
+                            <p className="truncate text-xs text-slate-500">
+                                {store.domain}
+                            </p>
                         </div>
                     </div>
                     <Badge variant="secondary" className="mt-3">
@@ -97,7 +137,10 @@ export default function StoreAdminLayout({ children }: { children: ReactNode }) 
                     </Badge>
                 </div>
 
-                <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Kelola toko">
+                <nav
+                    className="flex-1 space-y-1 overflow-y-auto p-3"
+                    aria-label="Kelola toko"
+                >
                     {navItems.map((item) => (
                         <Link
                             key={item.href}
@@ -130,21 +173,23 @@ export default function StoreAdminLayout({ children }: { children: ReactNode }) 
                         className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                     >
                         <ArrowLeft className="size-4.5" />
-                        Semua Tokoku
+                        Beranda Akun
                     </Link>
                 </div>
             </aside>
 
             <div className="min-w-0 flex-1">
                 {/* Mobile header + horizontal nav */}
-                <div className="sticky top-0 z-30 border-b border-slate-200 bg-white md:hidden">
+                <div className="sticky top-0 z-30 border-b border-slate-200 bg-white md:hidden print:hidden">
                     <div className="flex items-center justify-between px-4 py-3">
                         <div className="flex min-w-0 items-center gap-2.5">
                             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white">
                                 <Store className="size-4.5" />
                             </span>
                             <div className="min-w-0 leading-tight">
-                                <p className="truncate text-sm font-semibold">{store.name}</p>
+                                <p className="truncate text-sm font-semibold">
+                                    {store.name}
+                                </p>
                                 <p className="truncate text-[11px] text-slate-500">
                                     {store.domain}
                                 </p>
@@ -163,7 +208,7 @@ export default function StoreAdminLayout({ children }: { children: ReactNode }) 
                             <Link
                                 href={dashboard('saas-toko-online.test')}
                                 className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-                                aria-label="Semua tokoku"
+                                aria-label="Beranda akun"
                             >
                                 <ArrowLeft className="size-5" />
                             </Link>
@@ -191,8 +236,8 @@ export default function StoreAdminLayout({ children }: { children: ReactNode }) 
                     </nav>
                 </div>
 
-                <main className="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">
-                    {banner}
+                <main className="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">
+                    <div className="print:hidden">{banner}</div>
                     {children}
                 </main>
             </div>
