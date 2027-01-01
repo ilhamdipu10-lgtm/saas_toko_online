@@ -59,6 +59,32 @@ class StoreTemplate
                 ],
                 'recommended_color' => '#B45309',
             ],
+            [
+                'key' => 'sepatu',
+                'name' => 'Brand Sepatu & Fesyen',
+                'badge' => 'D2C Brand Showcase',
+                'fit' => 'Brand sepatu, sandal, tas, fesyen & produk unggulan',
+                'description' => 'Etalase brand D2C dengan banner hero penuh warna, blok Mega Sale, kartu produk berspesifikasi ringkas, koleksi seri, serta ulasan pembeli.',
+                'highlights' => [
+                    'Hero brand full-width + highlight produk terlaris',
+                    'Kartu produk berspesifikasi & badge hemat nominal',
+                    'Bagian seri koleksi, testimoni bintang, & footer hangat',
+                ],
+                'recommended_color' => '#054D34',
+            ],
+            [
+                'key' => 'mizanstore',
+                'name' => 'Toko Buku & Koleksi Kurasi',
+                'badge' => 'Etalase Berbasis Rak',
+                'fit' => 'Toko buku, penerbit, alat tulis, mainan edukatif & hobi',
+                'description' => 'Etalase beraksen merah koral dengan banner pre-order, 4 kartu promo mini, serta rak kategori bertema dengan poster pembuka.',
+                'highlights' => [
+                    'Banner promo utama + 4 tile promo ringkas di bawahnya',
+                    'Rak kategori dengan poster tematik di sisi kiri',
+                    'Kartu produk potret rapi + footer koral lengkap',
+                ],
+                'recommended_color' => '#F04938',
+            ],
         ];
     }
 

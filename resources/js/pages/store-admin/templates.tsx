@@ -115,6 +115,94 @@ function TemplateWireframe({
         );
     }
 
+    if (templateKey === 'sepatu') {
+        return (
+            <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-[#fcfcf9] p-2.5 dark:border-zinc-800 dark:bg-zinc-950">
+                <div className="mb-2 flex items-center justify-between border-b border-slate-200 pb-1.5 dark:border-zinc-800">
+                    <span className="text-xs font-extrabold tracking-tight text-[#054D34] dark:text-emerald-400">
+                        {storeName.slice(0, 8)}
+                    </span>
+                    <div className="flex gap-1">
+                        <div className="h-1.5 w-6 rounded-full bg-slate-200 dark:bg-zinc-800" />
+                        <div className="h-1.5 w-6 rounded-full bg-slate-200 dark:bg-zinc-800" />
+                        <div className="h-1.5 w-4 rounded-full bg-[#054D34]" />
+                    </div>
+                </div>
+                <div className="mb-2 flex h-12 flex-col justify-center rounded-lg bg-gradient-to-br from-[#054D34] to-[#08714d] px-2.5">
+                    <div className="h-1.5 w-14 rounded bg-amber-300" />
+                    <div className="mt-1 h-2 w-24 rounded bg-white/90" />
+                    <div className="mt-1 h-2 w-10 rounded-full bg-white/25" />
+                </div>
+                <div className="mb-1.5 flex items-center justify-between rounded-md bg-emerald-50 px-2 py-1 dark:bg-emerald-950/50">
+                    <div className="h-1.5 w-12 rounded bg-emerald-700/70" />
+                    <div className="h-1.5 w-8 rounded-full bg-amber-400" />
+                </div>
+                <div className="grid grid-cols-4 gap-1">
+                    <div className="rounded border border-slate-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
+                        <div className="h-6 rounded bg-emerald-50 dark:bg-zinc-800" />
+                        <div className="mt-1 h-1 w-full rounded bg-slate-200 dark:bg-zinc-700" />
+                    </div>
+                    <div className="rounded border border-slate-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
+                        <div className="h-6 rounded bg-emerald-50 dark:bg-zinc-800" />
+                        <div className="mt-1 h-1 w-full rounded bg-slate-200 dark:bg-zinc-700" />
+                    </div>
+                    <div className="rounded border border-slate-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
+                        <div className="h-6 rounded bg-emerald-50 dark:bg-zinc-800" />
+                        <div className="mt-1 h-1 w-full rounded bg-slate-200 dark:bg-zinc-700" />
+                    </div>
+                    <div className="rounded border border-slate-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
+                        <div className="h-6 rounded bg-emerald-50 dark:bg-zinc-800" />
+                        <div className="mt-1 h-1 w-full rounded bg-slate-200 dark:bg-zinc-700" />
+                    </div>
+                </div>
+                <div className="mt-1.5 h-3 rounded-md bg-[#B8C396]" />
+            </div>
+        );
+    }
+
+    if (templateKey === 'mizanstore') {
+        return (
+            <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-[#f8f9fc] p-2.5 dark:border-zinc-800 dark:bg-zinc-950">
+                <div className="-mx-2.5 -mt-2.5 mb-2 flex items-center justify-between bg-[#F04938] px-2.5 py-1.5">
+                    <span className="text-xs font-extrabold tracking-tight text-white">
+                        {storeName.slice(0, 8)}
+                    </span>
+                    <div className="h-2.5 w-20 rounded-full bg-white/95" />
+                    <div className="h-2 w-4 rounded-full bg-white/75" />
+                </div>
+                <div className="mb-2 flex h-11 items-center justify-between rounded-lg bg-gradient-to-r from-[#FFEDBF] via-[#FFD97D] to-[#F04938] px-2.5">
+                    <div className="space-y-1">
+                        <div className="h-2 w-20 rounded bg-slate-900/75" />
+                        <div className="h-1.5 w-14 rounded-full bg-white/90" />
+                    </div>
+                    <div className="h-6 w-8 rounded bg-white/70" />
+                </div>
+                <div className="mb-2 grid grid-cols-4 gap-1">
+                    <div className="h-4 rounded bg-rose-100 dark:bg-rose-950/50" />
+                    <div className="h-4 rounded bg-amber-100 dark:bg-amber-950/50" />
+                    <div className="h-4 rounded bg-sky-100 dark:bg-sky-950/50" />
+                    <div className="h-4 rounded bg-emerald-100 dark:bg-emerald-950/50" />
+                </div>
+                <div className="grid grid-cols-4 gap-1">
+                    <div className="h-11 rounded bg-gradient-to-b from-[#047857] to-[#065f46]" />
+                    <div className="rounded border border-slate-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
+                        <div className="h-6 rounded bg-rose-50 dark:bg-zinc-800" />
+                        <div className="mt-1 h-1 w-full rounded bg-slate-200 dark:bg-zinc-700" />
+                    </div>
+                    <div className="rounded border border-slate-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
+                        <div className="h-6 rounded bg-amber-50 dark:bg-zinc-800" />
+                        <div className="mt-1 h-1 w-full rounded bg-slate-200 dark:bg-zinc-700" />
+                    </div>
+                    <div className="rounded border border-slate-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
+                        <div className="h-6 rounded bg-sky-50 dark:bg-zinc-800" />
+                        <div className="mt-1 h-1 w-full rounded bg-slate-200 dark:bg-zinc-700" />
+                    </div>
+                </div>
+                <div className="-mx-2.5 mt-2 -mb-2.5 h-3 bg-[#F04938]" />
+            </div>
+        );
+    }
+
     // Default: marketplace
     return (
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-3">

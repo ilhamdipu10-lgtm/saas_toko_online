@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
 import { formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { dashboard, login, register } from '@/routes';
+import { login, register } from '@/routes';
 import { create as createStore } from '@/routes/stores';
 import { PLAN_LABELS, type ManagedStore } from '@/types/store';
 
@@ -178,13 +178,27 @@ const faqs = [
 
 export default function Welcome() {
     const page = usePage();
-    const auth = page.props.auth as { user: unknown } | undefined;
+    const auth = page.props.auth as
+        | { user?: { is_admin?: boolean }; store_id?: string | null }
+        | undefined;
     const stats = page.props.stats as { stores: number } | undefined;
     const featuredStores =
         (page.props.featuredStores as FeaturedStore[] | undefined) ?? [];
     const demoStoreUrl = page.props.demoStoreUrl as string | null | undefined;
     const hasStore = Boolean(page.props.hasStore);
     const isLoggedIn = Boolean(auth?.user);
+    const isAdmin = Boolean(auth?.user?.is_admin);
+    const storeId = auth?.store_id ?? null;
+    const accountHomeHref = isAdmin
+        ? '/admin/stores'
+        : storeId
+          ? `/stores/${storeId}`
+          : createStore('saas-toko-online.test');
+    const accountHomeLabel = isAdmin
+        ? 'Panel Admin'
+        : storeId
+          ? 'Kelola Toko'
+          : 'Buat Toko';
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [subdomainInput, setSubdomainInput] = useState('');
@@ -210,8 +224,12 @@ export default function Welcome() {
         const opts = Object.keys(query).length > 0 ? { query } : undefined;
 
         if (isLoggedIn) {
-            return hasStore
-                ? dashboard('saas-toko-online.test')
+            if (isAdmin) {
+                return '/admin/stores';
+            }
+
+            return storeId
+                ? `/stores/${storeId}`
                 : createStore('saas-toko-online.test', opts);
         }
 
@@ -325,12 +343,8 @@ export default function Welcome() {
                                     className="bg-[#181411] text-[#FBF8F3] hover:bg-[#2C2520] dark:bg-[#FBF8F3] dark:text-[#181411] dark:hover:bg-[#EAE3D9]"
                                     asChild
                                 >
-                                    <Link
-                                        href={dashboard(
-                                            'saas-toko-online.test',
-                                        )}
-                                    >
-                                        Ke Dashboard
+                                    <Link href={accountHomeHref}>
+                                        {accountHomeLabel}
                                         <ArrowRight className="size-4" />
                                     </Link>
                                 </Button>
@@ -405,12 +419,8 @@ export default function Welcome() {
                                         className="w-full bg-[#181411] text-[#FBF8F3] dark:bg-[#FBF8F3] dark:text-[#181411]"
                                         asChild
                                     >
-                                        <Link
-                                            href={dashboard(
-                                                'saas-toko-online.test',
-                                            )}
-                                        >
-                                            Ke Dashboard
+                                        <Link href={accountHomeHref}>
+                                            {accountHomeLabel}
                                         </Link>
                                     </Button>
                                 ) : (
@@ -1066,15 +1076,13 @@ export default function Welcome() {
                                     <>
                                         <li>
                                             <Link
-                                                href={dashboard(
-                                                    'saas-toko-online.test',
-                                                )}
+                                                href={accountHomeHref}
                                                 className="hover:text-[#181411] dark:hover:text-[#FBF8F3]"
                                             >
-                                                Dashboard Saya
+                                                {accountHomeLabel}
                                             </Link>
                                         </li>
-                                        {!hasStore && (
+                                        {!hasStore && !isAdmin && (
                                             <li>
                                                 <Link
                                                     href={createStore(

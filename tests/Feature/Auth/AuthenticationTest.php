@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\Features;
@@ -10,7 +11,7 @@ test('login screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('users can authenticate using the login screen', function () {
+test('users without a store are redirected to store creation on login', function () {
     $user = User::factory()->create();
 
     $response = $this->post(route('login.store'), [
@@ -19,7 +20,32 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('stores.create', absolute: false));
+});
+
+test('users with a store are redirected directly to their store on login', function () {
+    $user = User::factory()->create();
+    $tenant = Tenant::create([
+        'owner_id' => $user->id,
+        'name' => 'Toko Login Uji',
+        'plan' => 'standard',
+    ]);
+    $tenant->createDomain(['domain' => 'toko-login-uji.'.config('tenancy.domain_suffix')]);
+
+    try {
+        $response = $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('stores.show', $tenant, absolute: false));
+    } finally {
+        if (function_exists('tenancy') && tenancy()->initialized) {
+            tenancy()->end();
+        }
+        $tenant->delete();
+    }
 });
 
 test('users with two factor enabled are redirected to two factor challenge', function () {

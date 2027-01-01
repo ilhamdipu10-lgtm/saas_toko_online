@@ -168,16 +168,18 @@ test('user creating a store via form gets a trial subscription', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
 
-    $this->post(route('stores.store'), [
+    $response = $this->post(route('stores.store'), [
         'name' => 'Toko Trial Form',
         'subdomain' => 'toko-trial-form',
         'plan' => 'standard',
-    ])->assertRedirect(route('dashboard'));
+    ]);
 
     $host = 'toko-trial-form.'.config('tenancy.domain_suffix');
     $tenant = Tenant::query()
         ->whereHas('domains', fn ($query) => $query->where('domain', $host))
         ->firstOrFail();
+
+    $response->assertRedirect(route('stores.show', $tenant));
 
     try {
         $subscription = $tenant->subscription()->firstOrFail();

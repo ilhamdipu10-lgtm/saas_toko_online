@@ -66,7 +66,7 @@ class StoreController extends Controller
                 ->withInput();
         }
 
-        return redirect()->route('dashboard')
+        return redirect()->route('stores.show', $tenant)
             ->with('success', 'Toko "'.$tenant->name.'" berhasil dibuat di '.$tenant->primaryDomain());
     }
 
@@ -75,7 +75,7 @@ class StoreController extends Controller
         $name = $tenant->name;
         $tenant->delete();
 
-        return redirect()->route('dashboard')
+        return redirect()->route('stores.create')
             ->with('success', 'Toko "'.$name.'" beserta databasenya telah dihapus.');
     }
 }

@@ -120,8 +120,8 @@ class SocialiteController extends Controller
         $claimedStoreName = $request->session()->pull('claimed_store_name');
 
         if (is_string($claimedSubdomain) && $claimedSubdomain !== '') {
-            if ($user->tenants()->exists()) {
-                return redirect()->route('dashboard')
+            if ($existingStore = $user->tenants()->first()) {
+                return redirect()->route('stores.show', $existingStore)
                     ->with('error', 'Akun ini sudah memiliki 1 toko. Satu akun hanya dapat memiliki 1 toko.');
             }
 
@@ -142,7 +142,7 @@ class SocialiteController extends Controller
                     plan: 'standard',
                 );
 
-                return redirect()->route('dashboard')
+                return redirect()->route('stores.show', $tenant)
                     ->with('success', 'Toko "'.$tenant->name.'" berhasil didaftarkan di '.$tenant->primaryDomain());
             } catch (Throwable $e) {
                 report($e);
@@ -156,6 +156,10 @@ class SocialiteController extends Controller
             return redirect()->route('admin.stores.index');
         }
 
-        return redirect()->intended(route('dashboard'));
+        if ($existingStore = $user->tenants()->first()) {
+            return redirect()->intended(route('stores.show', $existingStore));
+        }
+
+        return redirect()->route('stores.create');
     }
 }

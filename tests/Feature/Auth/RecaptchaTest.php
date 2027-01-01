@@ -56,7 +56,7 @@ it('allows login when recaptcha verification succeeds', function (): void {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('stores.create', absolute: false));
 });
 
 it('allows registration when recaptcha verification succeeds', function (): void {
@@ -77,11 +77,12 @@ it('allows registration when recaptcha verification succeeds', function (): void
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
 
     $tenant = Tenant::query()
         ->whereHas('domains', fn ($query) => $query->where('domain', $host))
         ->first();
+    expect($tenant)->not->toBeNull();
+    $response->assertRedirect(route('stores.show', $tenant, absolute: false));
     if (function_exists('tenancy') && tenancy()->initialized) {
         tenancy()->end();
     }
@@ -99,7 +100,7 @@ it('does not block auth when recaptcha is disabled', function (): void {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('stores.create', absolute: false));
     Http::assertNothingSent();
 });
 

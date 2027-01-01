@@ -113,7 +113,7 @@ it('creates and logs in a user from a verified Google account', function (): voi
 
     $response = $this->get('/auth/google/callback');
 
-    $response->assertRedirect(route('dashboard'));
+    $response->assertRedirect(route('stores.create'));
     $this->assertAuthenticated();
 
     $user = User::where('email', 'budi@example.com')->first();
@@ -132,7 +132,7 @@ it('links an existing verified-email user to Google', function (): void {
     $provider->shouldReceive('user')->once()->andReturn(fakeGoogleUser());
     Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
 
-    $this->get('/auth/google/callback')->assertRedirect(route('dashboard'));
+    $this->get('/auth/google/callback')->assertRedirect(route('stores.create'));
 
     $user->refresh();
     expect($user->google_id)->toBe('google-123');
@@ -197,7 +197,6 @@ it('provisions a claimed store when registering via Google with a subdomain', fu
         ->assertRedirect('https://accounts.google.com/o/oauth2/auth');
 
     $response = $this->get('/auth/google/callback');
-    $response->assertRedirect(route('dashboard'));
     $this->assertAuthenticated();
 
     $user = User::where('email', 'tokogoogle@example.com')->first();
@@ -207,6 +206,7 @@ it('provisions a claimed store when registering via Google with a subdomain', fu
 
     expect($user)->not->toBeNull();
     expect($tenant)->not->toBeNull();
+    $response->assertRedirect(route('stores.show', $tenant));
     expect($tenant->owner_id)->toBe($user->id);
     expect($tenant->name)->toBe('Toko Google Uji');
     expect($tenant->plan)->toBe('standard');
@@ -247,7 +247,7 @@ it('does not create a second store when an existing store owner signs in via Goo
             ->assertRedirect('https://accounts.google.com/o/oauth2/auth');
 
         $this->get('/auth/google/callback')
-            ->assertRedirect(route('dashboard'))
+            ->assertRedirect(route('stores.show', $existingTenant))
             ->assertSessionHas('error');
 
         expect($user->tenants()->count())->toBe(1);

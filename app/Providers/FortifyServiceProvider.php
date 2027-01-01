@@ -15,6 +15,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Laravel\Fortify\Contracts\LoginResponse;
+use Laravel\Fortify\Contracts\RegisterResponse;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -26,7 +27,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $redirectResponse = new class implements LoginResponse, TwoFactorLoginResponse
+        $redirectResponse = new class implements LoginResponse, RegisterResponse, TwoFactorLoginResponse
         {
             public function toResponse($request): JsonResponse|RedirectResponse
             {
@@ -34,16 +35,23 @@ class FortifyServiceProvider extends ServiceProvider
                     return new JsonResponse(['two_factor' => false], 200);
                 }
 
-                if ($request->user()?->isAdmin()) {
+                $user = $request->user();
+
+                if ($user?->isAdmin()) {
                     return redirect()->route('admin.stores.index');
                 }
 
-                return redirect()->intended(Fortify::redirects('login'));
+                if ($store = $user?->tenants()->first()) {
+                    return redirect()->intended(route('stores.show', $store, absolute: false));
+                }
+
+                return redirect()->route('stores.create');
             }
         };
 
         $this->app->instance(LoginResponse::class, $redirectResponse);
         $this->app->instance(TwoFactorLoginResponse::class, $redirectResponse);
+        $this->app->instance(RegisterResponse::class, $redirectResponse);
     }
 
     /**

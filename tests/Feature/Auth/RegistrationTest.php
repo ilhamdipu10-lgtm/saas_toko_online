@@ -47,16 +47,15 @@ test('new users can register and receive one store automatically', function () {
         'subdomain' => $subdomain,
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
-
     $user = User::where('email', 'test@example.com')->first();
     $tenant = Tenant::query()
         ->whereHas('domains', fn ($query) => $query->where('domain', $host))
         ->first();
 
+    $this->assertAuthenticated();
     expect($user)->not->toBeNull();
     expect($tenant)->not->toBeNull();
+    $response->assertRedirect(route('stores.show', $tenant, absolute: false));
     expect($tenant->owner_id)->toBe($user->id);
     expect($user->tenants()->count())->toBe(1);
 
@@ -93,9 +92,6 @@ test('new users registering with a claimed subdomain get their store provisioned
         'plan' => 'standard',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
-
     $user = User::where('email', 'klaim@example.com')->first();
     expect($user)->not->toBeNull();
 
@@ -103,7 +99,9 @@ test('new users registering with a claimed subdomain get their store provisioned
         ->whereHas('domains', fn ($query) => $query->where('domain', $host))
         ->first();
 
+    $this->assertAuthenticated();
     expect($tenant)->not->toBeNull();
+    $response->assertRedirect(route('stores.show', $tenant, absolute: false));
     expect($tenant->owner_id)->toBe($user->id);
     expect($tenant->name)->toBe('Toko Klaim Uji');
     expect($tenant->plan)->toBe('standard');

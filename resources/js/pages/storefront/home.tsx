@@ -1,5 +1,7 @@
 import { usePage } from '@inertiajs/react';
+import { BookstoreHome } from '@/components/storefront/templates/bookstore-home';
 import { CatalogHome } from '@/components/storefront/templates/catalog-home';
+import { FootwearHome } from '@/components/storefront/templates/footwear-home';
 import { MarketplaceHome } from '@/components/storefront/templates/marketplace-home';
 import { MinimalistHome } from '@/components/storefront/templates/minimalist-home';
 import type {
@@ -40,6 +42,30 @@ export default function StorefrontHome({
     if (template === 'catalog') {
         return (
             <CatalogHome
+                products={products}
+                categories={categories}
+                activeCategory={activeCategory}
+                activePromo={activePromo}
+                search={search}
+            />
+        );
+    }
+
+    if (template === 'sepatu') {
+        return (
+            <FootwearHome
+                products={products}
+                categories={categories}
+                activeCategory={activeCategory}
+                activePromo={activePromo}
+                search={search}
+            />
+        );
+    }
+
+    if (template === 'mizanstore') {
+        return (
+            <BookstoreHome
                 products={products}
                 categories={categories}
                 activeCategory={activeCategory}

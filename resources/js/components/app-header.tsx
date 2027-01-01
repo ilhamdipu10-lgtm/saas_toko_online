@@ -32,20 +32,11 @@ import { UserMenuContent } from '@/components/user-menu-content';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useInitials } from '@/hooks/use-initials';
 import { cn, toUrl } from '@/lib/utils';
-import { dashboard } from '@/routes';
-import type { BreadcrumbItem, NavItem } from '@/types';
+import type { Auth, BreadcrumbItem, NavItem } from '@/types';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
 };
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard('saas-toko-online.test'),
-        icon: LayoutGrid,
-    },
-];
 
 const rightNavItems: NavItem[] = [
     {
@@ -65,7 +56,25 @@ const activeItemStyles =
 
 export function AppHeader({ breadcrumbs = [] }: Props) {
     const page = usePage();
-    const { auth } = page.props;
+    const { auth } = page.props as { auth: Auth };
+    const isAdmin = Boolean(auth.user?.is_admin);
+    const storeId = auth.store_id ?? null;
+    const homeHref = isAdmin
+        ? '/admin/stores'
+        : storeId
+          ? `/stores/${storeId}`
+          : '/stores/create';
+    const mainNavItems: NavItem[] = [
+        {
+            title: isAdmin
+                ? 'Panel Admin'
+                : storeId
+                  ? 'Kelola Toko'
+                  : 'Buat Toko',
+            href: homeHref,
+            icon: LayoutGrid,
+        },
+    ];
     const getInitials = useInitials();
     const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
 
@@ -135,7 +144,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                     </div>
 
                     <Link
-                        href={dashboard('saas-toko-online.test')}
+                        href={homeHref}
                         prefetch
                         className="flex items-center space-x-2"
                     >

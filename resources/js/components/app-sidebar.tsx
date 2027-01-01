@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, ShieldCheck } from 'lucide-react';
+import { LayoutGrid, Plus, ShieldCheck } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -12,18 +12,20 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
     const page = usePage();
     const auth = page.props.auth as
-        | { user?: { is_admin?: boolean } }
+        | { user?: { is_admin?: boolean }; store_id?: string | null }
         | undefined;
     const isAdmin = Boolean(auth?.user?.is_admin);
+    const storeId = auth?.store_id ?? null;
     const homeHref = isAdmin
         ? '/admin/stores'
-        : dashboard('saas-toko-online.test');
+        : storeId
+          ? `/stores/${storeId}`
+          : '/stores/create';
 
     const mainNavItems: NavItem[] = isAdmin
         ? [
@@ -33,13 +35,21 @@ export function AppSidebar() {
                   icon: ShieldCheck,
               },
           ]
-        : [
-              {
-                  title: 'Toko Saya',
-                  href: dashboard('saas-toko-online.test'),
-                  icon: LayoutGrid,
-              },
-          ];
+        : storeId
+          ? [
+                {
+                    title: 'Kelola Toko',
+                    href: `/stores/${storeId}`,
+                    icon: LayoutGrid,
+                },
+            ]
+          : [
+                {
+                    title: 'Buat Toko Pertama',
+                    href: '/stores/create',
+                    icon: Plus,
+                },
+            ];
 
     return (
         <Sidebar collapsible="icon" variant="inset">

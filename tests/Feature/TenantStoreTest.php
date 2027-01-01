@@ -49,13 +49,12 @@ test('user can create a store with its own database and starter catalog', functi
         'description' => 'Toko percobaan dari test',
     ]);
 
-    $response->assertRedirect(route('dashboard'));
-
     $host = 'toko-uji-coba.'.config('tenancy.domain_suffix');
     $tenant = Tenant::query()
         ->whereHas('domains', fn ($query) => $query->where('domain', $host))
         ->first();
     expect($tenant)->not->toBeNull();
+    $response->assertRedirect(route('stores.show', $tenant));
     expect($tenant->name)->toBe('Toko Uji Coba');
     expect($tenant->domains->first()?->domain)->toBe($host);
 

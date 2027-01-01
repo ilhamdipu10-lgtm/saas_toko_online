@@ -1,21 +1,23 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
-    ArrowLeft,
     CreditCard,
     ExternalLink,
     LayoutGrid,
     LayoutTemplate,
+    LogOut,
     Package,
     Settings,
     ShoppingBag,
     Store,
     Tags,
+    UserCog,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { dashboard } from '@/routes';
+import { logout } from '@/routes';
+import { edit as editProfile } from '@/routes/profile';
 import { PLAN_LABELS, type ManagedStore } from '@/types/store';
 
 export default function StoreAdminLayout({
@@ -169,11 +171,21 @@ export default function StoreAdminLayout({
                         Lihat Etalase
                     </a>
                     <Link
-                        href={dashboard('saas-toko-online.test')}
+                        href={editProfile('saas-toko-online.test')}
                         className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                     >
-                        <ArrowLeft className="size-4.5" />
-                        Beranda Akun
+                        <UserCog className="size-4.5" />
+                        Pengaturan Akun
+                    </Link>
+                    <Link
+                        href={logout()}
+                        method="post"
+                        as="button"
+                        onClick={() => router.flushAll()}
+                        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    >
+                        <LogOut className="size-4.5" />
+                        Keluar
                     </Link>
                 </div>
             </aside>
@@ -206,11 +218,11 @@ export default function StoreAdminLayout({
                                 <ExternalLink className="size-5" />
                             </a>
                             <Link
-                                href={dashboard('saas-toko-online.test')}
+                                href={editProfile('saas-toko-online.test')}
                                 className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-                                aria-label="Beranda akun"
+                                aria-label="Pengaturan akun"
                             >
-                                <ArrowLeft className="size-5" />
+                                <UserCog className="size-5" />
                             </Link>
                         </div>
                     </div>

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { dashboard } from '@/routes';
+import { home } from '@/routes';
 
 export default function CreateStore() {
     const page = usePage();
@@ -118,10 +118,10 @@ export default function CreateStore() {
                                     Paket Standar — Rp19.900/bln
                                 </p>
                                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                                    Gratis 14 hari pertama. Setelah itu langganan
-                                    Rp19.900 per 30 hari; etalase tetap aktif
-                                    selama masa tenggang 3 hari sebelum
-                                    ditangguhkan.
+                                    Gratis 14 hari pertama. Setelah itu
+                                    langganan Rp19.900 per 30 hari; etalase
+                                    tetap aktif selama masa tenggang 3 hari
+                                    sebelum ditangguhkan.
                                 </p>
                             </div>
                         </div>
@@ -158,10 +158,10 @@ export default function CreateStore() {
                                 : 'Buat Toko Saya'}
                         </Button>
                         <Link
-                            href={dashboard('saas-toko-online.test')}
+                            href={home()}
                             className="text-sm font-medium text-slate-600 hover:text-slate-900"
                         >
-                            Batal, kembali ke dashboard
+                            Kembali ke beranda
                         </Link>
                     </div>
                 </form>

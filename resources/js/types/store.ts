@@ -80,7 +80,12 @@ export type ManagedStore = {
     subscription?: StoreSubscriptionSummary;
 };
 
-export type StoreTemplateKey = 'marketplace' | 'minimalist' | 'catalog';
+export type StoreTemplateKey =
+    | 'marketplace'
+    | 'minimalist'
+    | 'catalog'
+    | 'sepatu'
+    | 'mizanstore';
 
 export type StoreTemplateDefinition = {
     key: StoreTemplateKey;
