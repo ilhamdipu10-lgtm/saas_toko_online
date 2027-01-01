@@ -21,10 +21,10 @@ return [
     'grace_days' => 3,
     'reminder_days' => 3,
 
-    'midtrans' => [
-        'server_key' => env('MIDTRANS_SERVER_KEY'),
-        'client_key' => env('MIDTRANS_CLIENT_KEY'),
-        'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+    'doku' => [
+        'client_id' => env('DOKU_CLIENT_ID'),
+        'secret_key' => env('DOKU_SECRET_KEY'),
+        'is_production' => (bool) env('DOKU_IS_PRODUCTION', false),
     ],
 
 ];

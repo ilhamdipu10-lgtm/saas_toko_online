@@ -47,12 +47,8 @@ class SubscriptionService
             $lockedPayment->forceFill([
                 'status' => Payment::STATUS_PAID,
                 'paid_at' => now(),
-                'provider_transaction_id' => is_string($payload['transaction_id'] ?? null)
-                    ? $payload['transaction_id']
-                    : $lockedPayment->provider_transaction_id,
-                'method' => is_string($payload['payment_type'] ?? null)
-                    ? $payload['payment_type']
-                    : $lockedPayment->method,
+                'provider_transaction_id' => $this->providerTransactionId($payload, $lockedPayment),
+                'method' => $this->paymentMethod($payload, $lockedPayment),
                 'raw_payload' => $payload !== [] ? $payload : $lockedPayment->raw_payload,
             ])->save();
 
@@ -153,6 +149,50 @@ class SubscriptionService
         }
 
         return now();
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function providerTransactionId(array $payload, Payment $payment): ?string
+    {
+        $nested = $payload['transaction']['original_request_id'] ?? null;
+
+        if (is_scalar($nested) && (string) $nested !== '') {
+            return (string) $nested;
+        }
+
+        foreach (['trx_id', 'transaction_id'] as $key) {
+            $value = $payload[$key] ?? null;
+
+            if (is_scalar($value) && (string) $value !== '') {
+                return (string) $value;
+            }
+        }
+
+        return $payment->provider_transaction_id;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function paymentMethod(array $payload, Payment $payment): ?string
+    {
+        foreach ([$payload['channel']['id'] ?? null, $payload['channel']['name'] ?? null] as $nested) {
+            if (is_string($nested) && trim($nested) !== '') {
+                return strtolower(trim($nested));
+            }
+        }
+
+        foreach (['channel', 'via', 'payment_type'] as $key) {
+            $value = $payload[$key] ?? null;
+
+            if (is_string($value) && trim($value) !== '') {
+                return strtolower(trim($value));
+            }
+        }
+
+        return $payment->method;
     }
 
     /**

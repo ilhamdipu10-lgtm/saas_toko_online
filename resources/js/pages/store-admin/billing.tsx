@@ -36,7 +36,7 @@ type Props = {
         redirect_url: string | null;
         expires_at: string | null;
     } | null;
-    midtransConfigured: boolean;
+    dokuConfigured: boolean;
 };
 
 const paymentStatusClasses: Record<string, string> = {
@@ -53,13 +53,36 @@ function paymentMethodLabel(method: string | null): string {
 
     const labels: Record<string, string> = {
         qris: 'QRIS',
+        va: 'Virtual Account',
+        ewallet: 'E-Wallet',
         bank_transfer: 'Transfer Bank',
-        echannel: 'Mandiri Clickpay / E-Channel',
+        bca: 'VA BCA',
+        bni: 'VA BNI',
+        bri: 'VA BRI',
+        mandiri: 'VA Mandiri',
+        permata: 'VA Permata',
+        cimb: 'VA CIMB Niaga',
         gopay: 'GoPay',
         shopeepay: 'ShopeePay',
+        ovo: 'OVO',
+        dana: 'DANA',
         credit_card: 'Kartu Kredit',
         cstore: 'Gerai Retail',
-        akulaku: 'Akulaku',
+        virtual_account_bca: 'VA BCA',
+        virtual_account_bri: 'VA BRI',
+        virtual_account_bni: 'VA BNI',
+        virtual_account_bank_mandiri: 'VA Mandiri',
+        virtual_account_bank_permata: 'VA Permata',
+        virtual_account_bank_cimb: 'VA CIMB Niaga',
+        virtual_account_doku: 'VA DOKU',
+        emoney_ovo: 'OVO',
+        emoney_dana: 'DANA',
+        emoney_shopee_pay: 'ShopeePay',
+        emoney_linkaja: 'LinkAja',
+        emoney_doku: 'DOKU Wallet',
+        online_to_offline_alfa: 'Alfamart/Alfa Group',
+        online_to_offline_indomaret: 'Indomaret',
+        jenius_pay: 'Jenius Pay',
     };
 
     return labels[method] ?? method.replaceAll('_', ' ');
@@ -80,7 +103,7 @@ function statusDescription(subscription: StoreSubscriptionSummary, graceDays: nu
     }
 }
 
-export default function Billing({ store, subscription, plan, payments, pendingPayment, midtransConfigured }: Props) {
+export default function Billing({ store, subscription, plan, payments, pendingPayment, dokuConfigured }: Props) {
     const [processing, setProcessing] = useState(false);
     const isBlocked = !subscription.is_accessible;
 
@@ -206,7 +229,7 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                             className="mt-5 w-full"
                             size="lg"
                             onClick={startCheckout}
-                            disabled={!midtransConfigured || processing}
+                            disabled={!dokuConfigured || processing}
                         >
                             <CreditCard className="size-4" />
                             {processing
@@ -218,23 +241,24 @@ export default function Billing({ store, subscription, plan, payments, pendingPa
                                     : 'Bayar Sekarang'}
                         </Button>
 
-                        {pendingPayment?.redirect_url && midtransConfigured && (
+                        {pendingPayment?.redirect_url && dokuConfigured && (
                             <a
                                 href={pendingPayment.redirect_url}
                                 className="mt-3 inline-flex items-center justify-center gap-1.5 text-sm font-medium text-blue-700 hover:underline"
                             >
-                                Buka halaman pembayaran Midtrans
+                                Buka halaman pembayaran DOKU
                                 <ExternalLink className="size-3.5" />
                             </a>
                         )}
 
-                        {!midtransConfigured && (
+                        {!dokuConfigured && (
                             <div className="mt-4 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
                                 <Info className="mt-0.5 size-4 shrink-0" />
                                 <span>
-                                    Payment gateway belum dikonfigurasi. Isi <code>MIDTRANS_SERVER_KEY</code> dan{' '}
-                                    <code>MIDTRANS_CLIENT_KEY</code> di <code>.env</code> untuk mengaktifkan
-                                    pembayaran QRIS/VA/e-wallet.
+                                    Payment gateway belum dikonfigurasi. Isi <code>DOKU_CLIENT_ID</code> dan{' '}
+                                    <code>DOKU_SECRET_KEY</code> di <code>.env</code> (mode sandbox:{' '}
+                                    <code>DOKU_IS_PRODUCTION=false</code>) untuk mengaktifkan pembayaran
+                                    QRIS/VA/e-wallet.
                                 </span>
                             </div>
                         )}

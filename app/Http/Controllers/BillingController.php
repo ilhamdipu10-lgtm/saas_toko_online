@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use App\Models\Tenant;
-use App\Services\MidtransGateway;
+use App\Services\DokuGateway;
 use App\Services\SubscriptionService;
 use App\Support\StorePresenter;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ class BillingController extends Controller
 {
     public function __construct(
         private readonly SubscriptionService $subscriptions,
-        private readonly MidtransGateway $gateway,
+        private readonly DokuGateway $gateway,
     ) {}
 
     public function show(Request $request, string $centralHost, Tenant $tenant): Response
@@ -70,7 +70,7 @@ class BillingController extends Controller
                 'redirect_url' => $pending->redirect_url,
                 'expires_at' => $pending->expires_at?->toIso8601String(),
             ] : null,
-            'midtransConfigured' => $this->gateway->isConfigured(),
+            'dokuConfigured' => $this->gateway->isConfigured(),
         ]);
     }
 
@@ -96,7 +96,7 @@ class BillingController extends Controller
         $payment = Payment::create([
             'subscription_id' => $subscription->id,
             'tenant_id' => $tenant->id,
-            'provider' => 'midtrans',
+            'provider' => 'doku',
             'order_id' => 'SUB-'.strtoupper(Str::random(20)),
             'amount' => (int) config('billing.plan.price', 19900),
             'currency' => (string) config('billing.plan.currency', 'IDR'),
@@ -105,10 +105,10 @@ class BillingController extends Controller
         ]);
 
         try {
-            $snap = $this->gateway->createSnapTransaction($payment, $tenant, $request->user());
+            $transaction = $this->gateway->createCheckoutPayment($payment, $tenant, $request->user());
             $payment->forceFill([
-                'snap_token' => $snap['token'],
-                'redirect_url' => $snap['redirect_url'],
+                'checkout_id' => $transaction['checkout_id'],
+                'redirect_url' => $transaction['redirect_url'],
                 'expires_at' => now()->addDay(),
             ])->save();
         } catch (Throwable $e) {

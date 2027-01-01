@@ -11,7 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\SuperAdmin\StoreController as SuperAdminStoreController;
-use App\Http\Controllers\Webhooks\MidtransWebhookController;
+use App\Http\Controllers\Webhooks\DokuWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -23,9 +23,9 @@ Route::domain('{centralHost}')
     ->group(function (): void {
         Route::get('/', LandingController::class)->name('home');
 
-        Route::post('webhooks/midtrans', MidtransWebhookController::class)
+        Route::post('webhooks/doku', DokuWebhookController::class)
             ->middleware('throttle:120,1')
-            ->name('webhooks.midtrans');
+            ->name('webhooks.doku');
 
         Route::middleware(['guest', 'throttle:10,1'])->group(function (): void {
             Route::get('auth/google', [SocialiteController::class, 'redirectToGoogle'])->name('auth.google');

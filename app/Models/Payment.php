@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * @property string $currency
  * @property string $status
  * @property string|null $method
- * @property string|null $snap_token
+ * @property string|null $checkout_id
  * @property string|null $redirect_url
  * @property Carbon|null $expires_at
  * @property Carbon|null $paid_at
@@ -48,7 +48,7 @@ class Payment extends Model
         'currency',
         'status',
         'method',
-        'snap_token',
+        'checkout_id',
         'redirect_url',
         'expires_at',
         'paid_at',

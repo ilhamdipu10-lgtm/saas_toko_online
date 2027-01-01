@@ -6,10 +6,12 @@ use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\TenantStoreSeeder;
+use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Testing\TestResponse;
 
 function makeBillingTenant(User $owner, string $subdomain): Tenant
 {
@@ -34,9 +36,11 @@ function cleanupBillingTenant(Tenant $tenant): void
     $tenant->delete();
 }
 
-function midtransSignature(string $orderId, string $statusCode, string $grossAmount, string $serverKey): string
+function configureDoku(): void
 {
-    return hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
+    config()->set('billing.doku.client_id', 'test-client-id');
+    config()->set('billing.doku.secret_key', 'test-secret-key');
+    config()->set('billing.doku.is_production', false);
 }
 
 /**
@@ -47,7 +51,7 @@ function createPendingPayment(Subscription $subscription, array $overrides = [])
     return Payment::create([
         'subscription_id' => $subscription->id,
         'tenant_id' => $subscription->tenant_id,
-        'provider' => 'midtrans',
+        'provider' => 'doku',
         'order_id' => 'SUB-TEST-'.strtoupper(bin2hex(random_bytes(5))),
         'amount' => 19900,
         'currency' => 'IDR',
@@ -58,22 +62,72 @@ function createPendingPayment(Subscription $subscription, array $overrides = [])
 }
 
 /**
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function dokuNotificationPayload(Payment $payment, array $overrides = []): array
+{
+    $base = [
+        'order' => [
+            'invoice_number' => $payment->order_id,
+            'amount' => 19900,
+            'currency' => 'IDR',
+            'session_id' => 'session-123',
+        ],
+        'customer' => [
+            'name' => 'Owner',
+            'email' => 'owner@example.com',
+        ],
+        'transaction' => [
+            'type' => 'SALE',
+            'status' => 'SUCCESS',
+            'date' => '2026-12-30T03:00:00Z',
+            'original_request_id' => 'trx-12345678',
+        ],
+        'service' => ['id' => 'VIRTUAL_ACCOUNT'],
+        'acquirer' => ['id' => 'BANK_BCA'],
+        'channel' => ['id' => 'VIRTUAL_ACCOUNT_BCA', 'name' => 'BCA Virtual Account'],
+    ];
+
+    return array_replace_recursive($base, $overrides);
+}
+
+/**
+ * @param  array<string, mixed>  $payload
  * @return array<string, string>
  */
-function midtransWebhookPayload(Payment $payment, string $serverKey, string $transactionStatus = 'settlement', string $grossAmount = '19900.00'): array
+function dokuNotificationHeaders(array $payload): array
 {
-    $statusCode = '200';
+    $body = json_encode($payload);
+    $digest = base64_encode(hash('sha256', $body, true));
+    $stringToSign = "Client-Id:test-client-id\nRequest-Id:req-0001\nRequest-Timestamp:2026-12-30T03:00:00Z\nRequest-Target:/webhooks/doku\nDigest:{$digest}";
 
     return [
-        'order_id' => $payment->order_id,
-        'status_code' => $statusCode,
-        'gross_amount' => $grossAmount,
-        'transaction_status' => $transactionStatus,
-        'transaction_id' => 'trx-'.$payment->order_id,
-        'payment_type' => 'qris',
-        'fraud_status' => 'accept',
-        'signature_key' => midtransSignature($payment->order_id, $statusCode, $grossAmount, $serverKey),
+        'Client-Id' => 'test-client-id',
+        'Request-Id' => 'req-0001',
+        'Request-Timestamp' => '2026-12-30T03:00:00Z',
+        'Signature' => 'HMACSHA256='.base64_encode(hash_hmac('sha256', $stringToSign, 'test-secret-key', true)),
     ];
+}
+
+/**
+ * @param  array<string, mixed>  $payload
+ * @param  array<string, string>|null  $headers
+ */
+function postDokuNotification(TestCase $test, array $payload, ?array $headers = null): TestResponse
+{
+    $headers ??= dokuNotificationHeaders($payload);
+
+    $server = [
+        'CONTENT_TYPE' => 'application/json',
+        'HTTP_ACCEPT' => 'application/json',
+    ];
+
+    foreach ($headers as $name => $value) {
+        $server['HTTP_'.strtoupper(str_replace('-', '_', $name))] = $value;
+    }
+
+    return $test->call('POST', route('webhooks.doku'), [], [], [], $server, json_encode($payload));
 }
 
 afterEach(function (): void {
@@ -134,43 +188,83 @@ test('user creating a store via form gets a trial subscription', function () {
     }
 });
 
-test('checkout creates a snap transaction and redirects to midtrans', function () {
+test('checkout creates a doku checkout payment and redirects to sandbox', function () {
     $this->travelTo(Carbon::parse('2026-12-30 10:00:00'));
-    config()->set('billing.midtrans.server_key', 'test-server-key');
+    configureDoku();
 
     Http::preventStrayRequests();
     Http::fake([
-        'https://app.sandbox.midtrans.com/snap/v1/transactions' => Http::response([
-            'token' => 'snap-token-123',
-            'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/snap-token-123',
-        ], 201),
+        'https://api-sandbox.doku.com/checkout/v1/payment' => Http::response([
+            'message' => ['SUCCESS'],
+            'response' => [
+                'order' => [
+                    'amount' => '19900',
+                    'invoice_number' => 'SUB-FAKE',
+                    'currency' => 'IDR',
+                    'session_id' => 'session-123',
+                ],
+                'payment' => [
+                    'payment_due_date' => 1440,
+                    'token_id' => 'session-123token',
+                    'url' => 'https://sandbox.doku.com/checkout-link-v2/session-123',
+                    'expired_date' => '20261231100000',
+                ],
+            ],
+        ], 200),
     ]);
 
-    $owner = User::factory()->create();
+    $owner = User::factory()->create([
+        'name' => 'Budi',
+        'email' => 'budi@example.com',
+    ]);
     $tenant = makeBillingTenant($owner, 'checkout-billing');
 
     try {
         $this->actingAs($owner)
             ->post(route('stores.billing.checkout', $tenant))
-            ->assertRedirect('https://app.sandbox.midtrans.com/snap/v2/vtweb/snap-token-123');
+            ->assertRedirect('https://sandbox.doku.com/checkout-link-v2/session-123');
 
         $payment = Payment::query()->where('tenant_id', $tenant->id)->firstOrFail();
 
         expect($payment->status)->toBe(Payment::STATUS_PENDING)
+            ->and($payment->provider)->toBe('doku')
             ->and($payment->amount)->toBe(19900)
-            ->and($payment->snap_token)->toBe('snap-token-123')
-            ->and($payment->redirect_url)->toBe('https://app.sandbox.midtrans.com/snap/v2/vtweb/snap-token-123');
+            ->and($payment->checkout_id)->toBe('session-123')
+            ->and($payment->redirect_url)->toBe('https://sandbox.doku.com/checkout-link-v2/session-123');
 
-        Http::assertSent(fn (ClientRequest $request): bool => $request->url() === 'https://app.sandbox.midtrans.com/snap/v1/transactions'
-            && $request['transaction_details']['order_id'] === $payment->order_id
-            && $request['transaction_details']['gross_amount'] === 19900);
+        Http::assertSent(function (ClientRequest $request) use ($payment, $tenant): bool {
+            $body = $request->body();
+            $data = json_decode($body, true);
+            $digest = base64_encode(hash('sha256', $body, true));
+            $stringToSign = 'Client-Id:test-client-id'."\n"
+                .'Request-Id:'.$request->header('Request-Id')[0]."\n"
+                .'Request-Timestamp:'.$request->header('Request-Timestamp')[0]."\n"
+                ."Request-Target:/checkout/v1/payment\n"
+                .'Digest:'.$digest;
+            $expectedSignature = 'HMACSHA256='.base64_encode(hash_hmac('sha256', $stringToSign, 'test-secret-key', true));
+
+            return $request->url() === 'https://api-sandbox.doku.com/checkout/v1/payment'
+                && $request->hasHeader('Client-Id', 'test-client-id')
+                && $request->hasHeader('Signature', $expectedSignature)
+                && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $request->header('Request-Timestamp')[0]) === 1
+                && $data['order']['amount'] === 19900
+                && $data['order']['invoice_number'] === $payment->order_id
+                && $data['order']['currency'] === 'IDR'
+                && $data['order']['callback_url'] === route('stores.billing.show', ['tenant' => $tenant->id])
+                && $data['order']['callback_url_cancel'] === route('stores.billing.show', ['tenant' => $tenant->id])
+                && $data['order']['auto_redirect'] === true
+                && $data['payment']['payment_due_date'] === 1440
+                && $data['customer']['email'] === 'budi@example.com'
+                && $data['additional_info']['override_notification_url'] === route('webhooks.doku');
+        });
     } finally {
         cleanupBillingTenant($tenant);
     }
 });
 
-test('checkout returns an error and creates no payment when midtrans is not configured', function () {
-    config()->set('billing.midtrans.server_key', null);
+test('checkout returns an error and creates no payment when doku is not configured', function () {
+    config()->set('billing.doku.client_id', null);
+    config()->set('billing.doku.secret_key', null);
 
     $owner = User::factory()->create();
     $tenant = makeBillingTenant($owner, 'checkout-unconfigured');
@@ -188,9 +282,50 @@ test('checkout returns an error and creates no payment when midtrans is not conf
     }
 });
 
-test('settlement webhook marks payment paid and extends from the current active period', function () {
+test('checkout rejects a gateway redirect url that only looks like a doku host', function () {
     $this->travelTo(Carbon::parse('2026-12-30 10:00:00'));
-    config()->set('billing.midtrans.server_key', 'test-server-key');
+    configureDoku();
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://api-sandbox.doku.com/checkout/v1/payment' => Http::response([
+            'message' => ['SUCCESS'],
+            'response' => [
+                'order' => [
+                    'amount' => '19900',
+                    'invoice_number' => 'SUB-FAKE',
+                    'currency' => 'IDR',
+                    'session_id' => 'session-123',
+                ],
+                'payment' => [
+                    'url' => 'https://evil.com\\@sandbox.doku.com/checkout-link-v2/session-123',
+                ],
+            ],
+        ], 200),
+    ]);
+
+    $owner = User::factory()->create();
+    $tenant = makeBillingTenant($owner, 'checkout-evil-url');
+
+    try {
+        $this->actingAs($owner)
+            ->from(route('stores.billing.show', $tenant))
+            ->post(route('stores.billing.checkout', $tenant))
+            ->assertRedirect(route('stores.billing.show', $tenant))
+            ->assertSessionHas('error');
+
+        $payment = Payment::query()->where('tenant_id', $tenant->id)->firstOrFail();
+
+        expect($payment->status)->toBe(Payment::STATUS_FAILED)
+            ->and($payment->redirect_url)->toBeNull();
+    } finally {
+        cleanupBillingTenant($tenant);
+    }
+});
+
+test('success notification marks payment paid and extends from the current active period', function () {
+    $this->travelTo(Carbon::parse('2026-12-30 10:00:00'));
+    configureDoku();
 
     $owner = User::factory()->create();
     $tenant = makeBillingTenant($owner, 'webhook-extend');
@@ -205,8 +340,9 @@ test('settlement webhook marks payment paid and extends from the current active 
         ])->save();
 
         $payment = createPendingPayment($subscription);
+        $payload = dokuNotificationPayload($payment);
 
-        $this->postJson(route('webhooks.midtrans'), midtransWebhookPayload($payment, 'test-server-key'))
+        postDokuNotification($this, $payload)
             ->assertOk()
             ->assertJson(['status' => 'ok']);
 
@@ -215,7 +351,8 @@ test('settlement webhook marks payment paid and extends from the current active 
 
         expect($payment->status)->toBe(Payment::STATUS_PAID)
             ->and($payment->paid_at?->equalTo(now()))->toBeTrue()
-            ->and($payment->provider_transaction_id)->toBe('trx-'.$payment->order_id)
+            ->and($payment->provider_transaction_id)->toBe('trx-12345678')
+            ->and($payment->method)->toBe('virtual_account_bca')
             ->and($subscription->status)->toBe(Subscription::STATUS_ACTIVE)
             ->and($subscription->ends_at?->equalTo($currentEnd->copy()->addDays(30)))->toBeTrue()
             ->and($subscription->grace_ends_at)->toBeNull();
@@ -224,9 +361,37 @@ test('settlement webhook marks payment paid and extends from the current active 
     }
 });
 
-test('duplicate settlement webhook does not double extend the subscription', function () {
+test('failed checkout notification is ignored so the customer can retry another method', function () {
     $this->travelTo(Carbon::parse('2026-12-30 10:00:00'));
-    config()->set('billing.midtrans.server_key', 'test-server-key');
+    configureDoku();
+
+    $owner = User::factory()->create();
+    $tenant = makeBillingTenant($owner, 'webhook-failed');
+
+    try {
+        $subscription = $tenant->subscription()->firstOrFail();
+        $payment = createPendingPayment($subscription);
+        $endsAt = $subscription->ends_at?->toIso8601String();
+
+        $payload = dokuNotificationPayload($payment, [
+            'transaction' => ['status' => 'FAILED'],
+        ]);
+
+        postDokuNotification($this, $payload)
+            ->assertOk()
+            ->assertJson(['status' => 'ok']);
+
+        expect($payment->refresh()->status)->toBe(Payment::STATUS_PENDING)
+            ->and($subscription->refresh()->status)->toBe(Subscription::STATUS_TRIALING)
+            ->and($subscription->ends_at?->toIso8601String())->toBe($endsAt);
+    } finally {
+        cleanupBillingTenant($tenant);
+    }
+});
+
+test('duplicate success notification does not double extend the subscription', function () {
+    $this->travelTo(Carbon::parse('2026-12-30 10:00:00'));
+    configureDoku();
 
     $owner = User::factory()->create();
     $tenant = makeBillingTenant($owner, 'webhook-duplicate');
@@ -234,12 +399,12 @@ test('duplicate settlement webhook does not double extend the subscription', fun
     try {
         $subscription = $tenant->subscription()->firstOrFail();
         $payment = createPendingPayment($subscription);
-        $payload = midtransWebhookPayload($payment, 'test-server-key');
+        $payload = dokuNotificationPayload($payment);
 
-        $this->postJson(route('webhooks.midtrans'), $payload)->assertOk();
+        postDokuNotification($this, $payload)->assertOk();
         $firstEnd = $subscription->refresh()->ends_at?->toIso8601String();
 
-        $this->postJson(route('webhooks.midtrans'), $payload)->assertOk();
+        postDokuNotification($this, $payload)->assertOk();
 
         expect($subscription->refresh()->ends_at?->toIso8601String())->toBe($firstEnd)
             ->and(Payment::query()->where('tenant_id', $tenant->id)->count())->toBe(1);
@@ -248,8 +413,8 @@ test('duplicate settlement webhook does not double extend the subscription', fun
     }
 });
 
-test('webhook rejects invalid signature and mismatched amount without changing payment', function () {
-    config()->set('billing.midtrans.server_key', 'test-server-key');
+test('notification rejects invalid signature and mismatched amount without changing payment', function () {
+    configureDoku();
 
     $owner = User::factory()->create();
     $tenant = makeBillingTenant($owner, 'webhook-security');
@@ -257,14 +422,16 @@ test('webhook rejects invalid signature and mismatched amount without changing p
     try {
         $subscription = $tenant->subscription()->firstOrFail();
         $payment = createPendingPayment($subscription);
+        $payload = dokuNotificationPayload($payment);
 
-        $this->postJson(route('webhooks.midtrans'), [
-            ...midtransWebhookPayload($payment, 'test-server-key'),
-            'signature_key' => 'invalid-signature',
-        ])->assertForbidden();
+        $invalidHeaders = dokuNotificationHeaders($payload);
+        $invalidHeaders['Signature'] = 'HMACSHA256=invalid-signature';
+        postDokuNotification($this, $payload, $invalidHeaders)->assertForbidden();
 
-        $this->postJson(route('webhooks.midtrans'), midtransWebhookPayload($payment, 'test-server-key', 'settlement', '1000.00'))
-            ->assertUnprocessable();
+        $mismatchPayload = dokuNotificationPayload($payment, [
+            'order' => ['amount' => 1000],
+        ]);
+        postDokuNotification($this, $mismatchPayload)->assertUnprocessable();
 
         expect($payment->refresh()->status)->toBe(Payment::STATUS_PENDING)
             ->and($subscription->refresh()->status)->toBe(Subscription::STATUS_TRIALING);
@@ -273,9 +440,36 @@ test('webhook rejects invalid signature and mismatched amount without changing p
     }
 });
 
+test('expired notification marks pending payment expired without extending the subscription', function () {
+    $this->travelTo(Carbon::parse('2026-12-30 10:00:00'));
+    configureDoku();
+
+    $owner = User::factory()->create();
+    $tenant = makeBillingTenant($owner, 'webhook-expired');
+
+    try {
+        $subscription = $tenant->subscription()->firstOrFail();
+        $payment = createPendingPayment($subscription);
+        $endsAt = $subscription->ends_at?->toIso8601String();
+
+        $payload = dokuNotificationPayload($payment, [
+            'order' => ['status' => 'ORDER_EXPIRED'],
+            'transaction' => ['status' => 'PENDING'],
+        ]);
+
+        postDokuNotification($this, $payload)->assertOk();
+
+        expect($payment->refresh()->status)->toBe(Payment::STATUS_EXPIRED)
+            ->and($subscription->refresh()->status)->toBe(Subscription::STATUS_TRIALING)
+            ->and($subscription->ends_at?->toIso8601String())->toBe($endsAt);
+    } finally {
+        cleanupBillingTenant($tenant);
+    }
+});
+
 test('payment during grace period reactivates the subscription', function () {
     $this->travelTo(Carbon::parse('2026-12-30 10:00:00'));
-    config()->set('billing.midtrans.server_key', 'test-server-key');
+    configureDoku();
 
     $owner = User::factory()->create();
     $tenant = makeBillingTenant($owner, 'webhook-grace');
@@ -289,9 +483,9 @@ test('payment during grace period reactivates the subscription', function () {
         ])->save();
 
         $payment = createPendingPayment($subscription);
+        $payload = dokuNotificationPayload($payment);
 
-        $this->postJson(route('webhooks.midtrans'), midtransWebhookPayload($payment, 'test-server-key'))
-            ->assertOk();
+        postDokuNotification($this, $payload)->assertOk();
 
         $subscription->refresh();
 
